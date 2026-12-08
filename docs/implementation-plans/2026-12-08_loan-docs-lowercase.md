@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-08T20:34Z
-updated: 2026-12-08T20:43Z
+updated: 2026-12-08T20:45Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-DOCS
@@ -81,3 +81,9 @@ required from Linux CI. The install reported 13 advisories. Pins are unchanged.
 Review the draft and obtain the owner merge decision. Verify main, the
 physical checkout and both published links before registry integration.
 Reconcile the outcome and index after both changes are verified.
+
+A disposable Windows fast-forward from the original main to `47b4bbe`
+retained the uppercase display name despite the lowercase Git tree.
+Renaming through an unused intermediate name corrected it with a clean
+working tree. A fresh checkout used lowercase directly. The README now
+explains this distinction for existing checkouts.
