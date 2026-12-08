@@ -13,9 +13,8 @@ language: en-GB
 <!--
   AUDIENCE: The owner, engineers and AI agents working on the project.
   PURPOSE:  Record an implementation plan as it was put for approval, the choices made, and what was delivered.
-  LOCATION: {project docs folder}/implementation-plans/YYYY-MM-DD_<item>-<slug>.md, with a row in that
-            folder's _index.md. {project docs folder} is whichever the project already uses (docs/ or
-            DOCS/); the registry's `implementation_plans` field names it.
+  LOCATION: docs/implementation-plans/YYYY-MM-DD_<item>-<slug>.md with a row in
+            docs/implementation-plans/_index.md. Use lowercase docs/ throughout.
   TEMPLATE: templates/implementation-plan.template.md (portfolio root); copy it into the project's
             {project docs folder}/templates/ on first use.
   CONVENTION: portfolio-prompts/project-layout.md, Working norms (universal); adopted portfolio-wide

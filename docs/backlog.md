@@ -1,7 +1,7 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 8 — Risk #3 (Windows parity and report tooling) resolved with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
-**Last Updated:** 2026-11-03
+**Version:** 9 — documentation links now use the single lowercase directory. Risk status is unchanged. Version 8 records Risk #3 (Windows parity and report tooling) resolved with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Last Updated:** 2026-12-08
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
 This backlog tracks the open risks and candidate work left after all four roadmap phases, ordered by priority score (highest first). Only evidence-backed items are listed.
@@ -43,7 +43,7 @@ None.
 #### Risk #3: the parity gate and report scripts do not run on Windows ✅ Resolved 2026-11-03
 
 **Resolution:** Added [`tools/report-paths.mjs`](../tools/report-paths.mjs) to centralise Cucumber `pickle.uri` normalisation (`featureRelativePath`, `featureFolderAndFile`, `isFeatureInFolder`), negative-check `domain-rules` tamper selection (`tamperFirstFolderPickleInNdjson`), safe directory deletion checks (`assertSafeSubpath`), and shell-free `@serenity-js/serenity-bdd` CLI resolution (`resolveSerenityBddCliPath`). Updated [`tools/check-parity.mjs`](../tools/check-parity.mjs), [`tools/build-reports.mjs`](../tools/build-reports.mjs), and [`tools/report-timings.mjs`](../tools/report-timings.mjs) to convert script URLs via `fileURLToPath`, use the shared URI helper for scenario grouping, identity, and negative-check tampering, and invoke `bin/serenity-bdd` via `process.execPath` with an argument array instead of `npx`. Added 11 unit and integration tests in [`tools/tests/report-tooling.test.mjs`](../tools/tests/report-tooling.test.mjs) (`npm run test:tools`, wired into `npm run test:unit`). Verified on Windows (Node 24.18.0, Temurin 25.0.4.1) across fresh four-surface runs (`core` 33/33 in 7.4 s, `api` 85/85 in 26.1 s, `angular` 106/106 in 143.4 s, `nextjs` 106/106 in 171.1 s), `npm run check:parity` (`PARITY PASS`: 33/33, 52/52, 21/21), `npm run report:timings`, and `npm run report:html` (all 4 Serenity BDD HTML reports + `index.html` generated, with the negative check catching the planted `domain-rules` change with exit 1), and on Linux CI. Actual effort was about 1 hour, against the 2-hour estimate.
-**See:** [`DOCS/implementation-plans/2026-11-03_risk-3-windows-report-tooling.md`](../DOCS/implementation-plans/2026-11-03_risk-3-windows-report-tooling.md), [`DOCS/implementation-logs/2026-11-03_risk-3-windows-report-tooling.md`](../DOCS/implementation-logs/2026-11-03_risk-3-windows-report-tooling.md), and [`docs/walkthroughs/2026-11-03_risk-3-windows-report-tooling.md`](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md).
+**See:** [`docs/implementation-plans/2026-11-03_risk-3-windows-report-tooling.md`](implementation-plans/2026-11-03_risk-3-windows-report-tooling.md), [`docs/implementation-logs/2026-11-03_risk-3-windows-report-tooling.md`](implementation-logs/2026-11-03_risk-3-windows-report-tooling.md), and [`docs/walkthroughs/2026-11-03_risk-3-windows-report-tooling.md`](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md).
 
 #### Risk #2: CI runners move to Ubuntu 26 from 19 October 2026 ✅ Resolved 2026-09-30
 
@@ -100,4 +100,4 @@ These items have not been requested. They are candidates, not commitments.
 - Cross-reference code review findings in `.review/`.
 - Mark completion dates when items move to ✅ Resolved.
 - Update effort estimates with actuals after completion.
-- Decisions are recorded in [`DOCS/decision-register.md`](../DOCS/decision-register.md), not in `docs/adr/`.
+- Decisions are recorded in [`docs/decision-register.md`](decision-register.md), not in `docs/adr/`.

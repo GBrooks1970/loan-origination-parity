@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-08T20:34Z
-updated: 2026-12-08T20:34Z
+updated: 2026-12-08T20:43Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-DOCS
-status: approved
+status: in-progress
 approved: "2026-12-08"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -58,4 +58,26 @@ owner decision. Present material changes in a linked revision for fresh approval
 
 ## Outcome
 
-Pending.
+### 8 December 2026
+
+Local approval record `dc3801a`.
+
+Git and the Windows working directory now use one lowercase documentation
+tree. The staged move preserved the original blobs. The README maps older
+references to the pre-move snapshot. Dated evidence is unchanged.
+
+On Node 24.21.0 the locked install and verification completed. The oracle
+checked 99 values. All four API contract tests passed. The core, API,
+Angular and Next.js runs passed 33, 85, 106 and 106 scenarios respectively.
+Parity, timings and HTML generation passed. The report caught the planted
+mismatch. The tooling test that initially needed the completed reports
+passed on rerun with all 11 tests and no skips.
+
+The negative loader check used a disposable Windows copy with specification
+reads checked against exact Git spelling. The old path failed and the
+repair passed all four tests. Native case-sensitive checkout evidence is
+required from Linux CI. The install reported 13 advisories. Pins are unchanged.
+
+Review the draft and obtain the owner merge decision. Verify main, the
+physical checkout and both published links before registry integration.
+Reconcile the outcome and index after both changes are verified.
