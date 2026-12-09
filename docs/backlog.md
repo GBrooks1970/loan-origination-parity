@@ -1,6 +1,6 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 10. Risk #4 tracks dependency maintenance. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Version:** 11. Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
 **Last Updated:** 2026-12-09
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
@@ -22,27 +22,7 @@ Risks are ordered by priority score (highest first). Each risk includes a priori
 
 ### HIGH Priority (Score: 20–30)
 
-#### Risk #4 · Dependency audit failures
-
-  - **Status** is IN PROGRESS under [LOAN-MAINT-01 v1](implementation-plans/2026-12-09_loan-maint-01-dependency-repair.md).
-    The four product phases remain complete.
-  - **Priority** is 20. Security impact scores 9 for critical framework and
-    Windows tooling findings plus a reachable JSON parser. Exploitability
-    varies by configuration. Breakage probability scores 6 because both
-    browser frameworks and the API share a lock. Maintenance burden scores
-    5 for cross-platform verification and four reports. These are judgements.
-  - **Baseline** at `75aa8f1` on 9 December reproduced 13 affected package
-    entries, including two critical and eight high. Six entries remained
-    without development dependencies. The plan distinguishes exposure
-    from package presence and records the proposed versions.
-  - **Review evidence.** The proposed repair cleared both audits and passed
-    local verification on Node 24.21.0 and 22.22.3. Linux production builds
-    passed. Keep this risk open until the integrated revision is verified.
-  - **Acceptance** requires clean full and production audits, unchanged
-    contracts and parity, owner integration and verified published reports.
-    Follow the [plan outcome](implementation-plans/2026-12-09_loan-maint-01-dependency-repair.md#outcome) for evidence.
-    Allow one engineering day for implementation and verification, excluding
-    review time. Keep the demo isolated pending acceptance.
+None.
 
 ---
 
@@ -59,6 +39,27 @@ None.
 ---
 
 ### Resolved Risks
+
+#### Risk #4 · Dependency audit failures
+
+  - **Status** is COMPLETE. The owner merged [PR 26](https://github.com/GBrooks1970/loan-origination-parity/pull/26) on
+    9 December 2026. All four product phases remain complete.
+  - **Original priority** was 20. Security impact scores 9 for critical framework and
+    Windows tooling findings plus a reachable JSON parser. Exploitability
+    varies by configuration. Breakage probability scores 6 because both
+    browser frameworks and the API share a lock. Maintenance burden scores
+    5 for cross-platform verification and four reports. These are judgements.
+  - **Baseline** at `75aa8f1` on 9 December reproduced 13 affected package
+    entries, including two critical and eight high. Six entries remained
+    without development dependencies. The plan distinguishes exposure
+    from package presence and records the version choices.
+  - **Resolution.** The three application manifests and shared lock changed
+    together. On `6907147` the full audit fell from 13 findings to zero and
+    the production audit from six to zero. All 330 scenario executions passed.
+    The published reports matched the merge. See the
+    [delivery checks](implementation-plans/2026-12-09_loan-maint-01-dependency-repair.md#acceptance-on-main).
+  - **Estimate** was one engineering day excluding review. Reassess future
+    advisories against the lock in use at that time.
 
 #### Risk #3: the parity gate and report scripts do not run on Windows ✅ Resolved 2026-11-03
 
@@ -86,11 +87,11 @@ None.
 
 | Priority | Count | Total Effort | Status Distribution |
 |---|---|---|---|
-| HIGH (20–30) | 1 | 1 day | IN PROGRESS |
+| HIGH (20–30) | 0 | 0 hrs | — |
 | MEDIUM (10–19) | 0 | 0 hrs | — |
 | LOW (0–9) | 0 | 0 hrs | — |
-| **Total Outstanding** | **1** | **1 day** | **1 in progress** |
-| Resolved | 4 | 3 hrs (Risks #1, #2 and #3) | |
+| **Total Outstanding** | **0** | **0 hrs** | **None** |
+| Resolved | 5 | 3 hrs for risks #1–3. Risk #4 had a one-day estimate. | Four numbered risks and the browser race |
 
 ---
 

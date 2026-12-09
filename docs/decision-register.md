@@ -303,7 +303,9 @@ runtime floor, API, browser boundaries and parity rules.
     build tooling use 22.2.8. The CLI retains its own Zod 4.6.6.
   - Next.js uses 16.4.6 with React 19.3.0. The locked sharp remains 0.35.5.
   - Node 24.21.0, TypeScript 6.0.3 and the test harness pins are unchanged.
-    Review the plan outcome for checks and the outstanding owner decision.
+  - The owner merged [PR 26](https://github.com/GBrooks1970/loan-origination-parity/pull/26) on 9 December 2026.
+    Both audits returned zero findings on `6907147`. The [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48387256923)
+    passed all eight jobs and published the verified parity reports.
 
 ---
 

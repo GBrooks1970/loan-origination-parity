@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-09T18:55Z
+updated: 2026-12-09T19:39Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-MAINT-01
-status: in-progress
+status: implemented
 approved: "2026-12-09"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-09"
+delivered-by: project owner
+pull-request: https://github.com/GBrooks1970/loan-origination-parity/pull/26
+merge-commit: 69071471bd3e4cbea9c787b7c5d02786449ad63c
 language: en-GB
 ---
 
@@ -203,9 +206,13 @@ The maintainer retains the original wording privately. Public summary follows.
 
 ## Outcome
 
-Planning only. The investigation used read-only inspection, existing verification
-evidence, registry metadata and disposable audit outputs. No candidate has
-been installed, tested or published. The routine planning exemption covers
+**Delivered on 9 December 2026.** Both audits passed on main and the published reports matched the merge. See [acceptance evidence](#acceptance-on-main).
+
+### Planning baseline
+
+The initial investigation used read-only inspection, existing verification
+evidence, registry metadata and disposable audit outputs. No candidate had
+been installed, tested or published at that point. The routine planning exemption covers
 this proposal and its index entry only.
 
 ### 9 December 2026 · Resolution and audit evidence
@@ -229,7 +236,7 @@ The table gives the ordered counts for critical, high, moderate and low.
 | `npm audit --json` | 1 · 2 / 8 / 2 / 1 | 0 · 0 / 0 / 0 / 0 |
 | `npm audit --omit=dev --json` | 1 · 1 / 4 / 1 / 0 | 0 · 0 / 0 / 0 / 0 |
 
-These checks describe the feed on the review date. Recheck before merge.
+These checks describe the feed on the review date. The final checks below cover the integrated lock.
 
   - **Original lock SHA-256** `f3ddf336b69dc7846da63b410378ad598593238a885bb7633cace62b5ffcc32e`.
   - **Repaired lock SHA-256** `e1bec0f0001c84dceb2c691f308d7a364b4476ef6d838d094c83180db6dbe031`.
@@ -326,7 +333,36 @@ and separate ports. Elapsed times below are seconds for these local runs.
     and four records. The original decision table and approved design are
     preserved. The local link, privacy, metadata and whitespace checks passed.
 
-Risk 4 remains in progress. Check the draft's hosted jobs and any change of
-base. The owner decides the merge. Only then verify main, rerun both audits,
-check the deployed revision and open all six report and reference links.
-Record that evidence before dating delivery or closing the risk.
+### Acceptance on main
+
+  - **Integration.** The project owner merged [PR 26](https://github.com/GBrooks1970/loan-origination-parity/pull/26) on
+    9 December 2026 at 19:33:12 UTC. The merge and reviewed head
+    `241b228` share Git tree `35d9bd8e00cb5676c1f443bf52daeb3ecb8e4133`.
+    The committed lock matches the repaired SHA-256 above.
+  - **Dependency checks.** On the clean merged checkout, Node 24.21.0 and
+    npm 11.19.1 returned exit 0 for `npm ls --all`, `npm audit --json`
+    and `npm audit --omit=dev --json`. Both saved audit responses showed
+    zero findings at every severity.
+  - **Hosted checks.** The [PR run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48379852729)
+    passed seven jobs. Pages correctly skipped the PR. The [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48387256923)
+    passed all eight jobs, including publication. Types, 23 units, four API
+    contracts and 99 expected values passed. The early tooling run passed
+    ten tests and skipped one that needed reports. Both local repeats above
+    covered all 11. The hosted report build detected the planted mismatch.
+  - **Publication.** Pages deployment `8420636389` succeeded. The
+    [evidence page](https://gbrooks1970.github.io/loan-origination-parity/)
+    identified this exact merge and main run with parity passing. All six
+    links returned HTTP 200. The decision register and OpenAPI contract
+    opened. All four reports matched the passing counts below.
+
+| Surface | Passing executions | Main suite duration |
+|---|---:|---:|
+| Core | 33 of 33 | 4.008 s |
+| API | 85 of 85 | 12.487 s |
+| Angular | 106 of 106 | 70.924 s |
+| Next.js | 106 of 106 | 66.783 s |
+
+**Decision.** Close backlog risk 4 and return the project to rest. The
+audits describe the registry on 9 December. Keep demo services isolated
+and reassess new advisories separately. The owner retains authority over
+each merge.
