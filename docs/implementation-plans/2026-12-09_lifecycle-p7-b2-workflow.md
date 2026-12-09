@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-08T20:26Z
-updated: 2026-12-09T14:22Z
+updated: 2026-12-09T14:29Z
 project: loan-origination-parity
 type: implementation-plan
 item: LIFECYCLE-P7-B2
-status: approved
+status: in-progress
 approved: "2026-12-08"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 local-edition-created: 2026-12-09T14:22Z
 language: en-GB
 ---
@@ -59,3 +59,20 @@ the original decision. Request it if scope is unclear. Seek fresh approval
 for material revisions. The owner decides each merge separately.
 
 ## Outcome
+
+### 9 December 2026
+
+Local approval record `ed1b319`. Both prerequisite integrations were verified before work began.
+
+On Windows with Node 24.21.0, Python 3.12.16, Chromium and Java 21,
+`npm ci` and `npm run verify` passed. The locked install reported 13
+advisories including eight high and two critical. No pins changed.
+
+  - The oracle checked 99 values. All 23 core unit and four API contract
+    tests passed. The suites passed 33 core, 85 API, 106 Angular and
+    106 Next.js scenarios. Step parity passed.
+  - Timings and HTML generation completed. The planted mismatch failed
+    as required. All 11 tooling tests passed again with zero skips.
+  - Check standalone navigation and authority before publication. Review
+    the earlier records PR first. Verify the final base, CI, owner merge
+    decision, main and deployed reports before recording delivery.
