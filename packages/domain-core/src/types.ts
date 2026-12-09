@@ -1,4 +1,4 @@
-/** Wire-level types. Shapes match DOCS/.architecture/openapi.yaml. Money is always a two-decimal string (DR-008). */
+/** Wire-level types. Shapes match docs/.architecture/openapi.yaml. Money is always a two-decimal string (DR-008). */
 
 export type Money = string;
 export type Percentage = string;

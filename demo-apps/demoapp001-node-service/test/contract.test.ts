@@ -12,9 +12,9 @@ import { createApp } from '../src/app.js';
 
 /**
  * Contract test: every response the service returns in this walk-through is validated against
- * DOCS/.architecture/openapi.yaml for its path, method and status.
+ * docs/.architecture/openapi.yaml for its path, method and status.
  */
-const specPath = new URL('../../../DOCS/.architecture/openapi.yaml', import.meta.url);
+const specPath = new URL('../../../docs/.architecture/openapi.yaml', import.meta.url);
 const spec = parse(readFileSync(specPath, 'utf8')) as Record<string, any>;
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });

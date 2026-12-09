@@ -85,13 +85,34 @@ npm run verify
 
 | Path | What it is |
 | :--- | :--- |
-| [`DOCS/.design/loan-origination-platform-specification.md`](DOCS/.design/loan-origination-platform-specification.md) | The platform specification (v1.5) |
-| [`DOCS/decision-register.md`](DOCS/decision-register.md) | DR-001 – DR-018 Accepted; DR-009 records resolved versions |
-| [`DOCS/.architecture/openapi.yaml`](DOCS/.architecture/openapi.yaml) | OpenAPI 3.1 contract (1.3.0) |
+| [`docs/.design/loan-origination-platform-specification.md`](docs/.design/loan-origination-platform-specification.md) | The platform specification (v1.5) |
+| [`docs/decision-register.md`](docs/decision-register.md) | DR-001 – DR-018 Accepted; DR-009 records resolved versions |
+| [`docs/.architecture/openapi.yaml`](docs/.architecture/openapi.yaml) | OpenAPI 3.1 contract (1.3.0) |
 | [`features-shared/`](features-shared/) | 19 feature files: `domain-rules/` (33), `workflows/` (52), `ui-only/` (21) |
 | [`test-harnesses/harness-serenity/`](test-harnesses/harness-serenity/) | Screenplay harness: `CallDomainCore`, `CallLoanApi` and `BrowseTheWorkbench` implement one abstract `OperateTheWorkbench` ability; `UseTheScreens` adds UI-only interactions |
 | [`tools/`](tools/) | Oracle, API and UI suite runners, parity gate, timings report, HTML report builder |
 | [`docs/walkthroughs/`](docs/walkthroughs/) | Dated delivery records |
+
+### Finding earlier documentation
+
+Use [docs/](docs/) for all current documentation. For an older path beginning
+with `DOCS/`, replace that prefix with `docs/` and keep the rest unchanged.
+This applies to the specification, API contract, decisions, implementation
+plans, logs and templates. The [backlog](docs/backlog.md) and walkthroughs
+already used lowercase.
+
+For links in immutable records, open the [last main tree before the move](https://github.com/GBrooks1970/loan-origination-parity/tree/71089cabb56b527ffaf222dc2fc8af90ec864a97)
+or read the [3 November walkthrough with its original links](https://github.com/GBrooks1970/loan-origination-parity/blob/71089cabb56b527ffaf222dc2fc8af90ec864a97/docs/walkthroughs/2026-11-03_risk-3-windows-report-tooling.md).
+The [plan index](docs/implementation-plans/_index.md) records the move.
+
+**Existing Windows checkouts.** A fast-forward can leave the directory
+displayed as `DOCS` even when Git tracks only `docs/`. Check the actual name
+with `Get-ChildItem -Directory` and the committed names with
+`git ls-tree -d --name-only HEAD`. If only the displayed spelling is stale,
+check for local work, hidden files and collisions first. Rename the single
+directory through an unused temporary name and then to `docs`. Never replace
+a separate directory. Verify the spelling and a clean `git status`. A fresh
+checkout already uses the lowercase name.
 
 ## Licence
 
