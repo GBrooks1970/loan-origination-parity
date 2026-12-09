@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-09T18:40Z
+updated: 2026-12-09T18:55Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-MAINT-01
-status: approved
+status: in-progress
 approved: "2026-12-09"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -207,3 +207,126 @@ Planning only. The investigation used read-only inspection, existing verificatio
 evidence, registry metadata and disposable audit outputs. No candidate has
 been installed, tested or published. The routine planning exemption covers
 this proposal and its index entry only.
+
+### 9 December 2026 · Resolution and audit evidence
+
+Approval commit `fe16193` precedes dependency commit `21008cd`. The latter
+keeps the three manifests and their shared lock together. The API and CLI
+require different exact Zod versions. Splitting the repair would require
+testing an intermediate shared resolution. No product code, CI, test,
+specification or audit threshold changed.
+
+#### Controls and results
+
+On an export of `75aa8f1`, Node 24.21.0 and npm 11.19.1 reproduced both
+failures after a normal `npm ci`. Advisory identities matched the planning
+reports. On independent repaired exports both commands returned valid JSON
+with zero findings. Raw JSON is retained with the local verification files.
+The table gives the ordered counts for critical, high, moderate and low.
+
+| Command | Baseline exit and counts | Repaired exit and counts |
+|---|---|---|
+| `npm audit --json` | 1 · 2 / 8 / 2 / 1 | 0 · 0 / 0 / 0 / 0 |
+| `npm audit --omit=dev --json` | 1 · 1 / 4 / 1 / 0 | 0 · 0 / 0 / 0 / 0 |
+
+These checks describe the feed on the review date. Recheck before merge.
+
+  - **Original lock SHA-256** `f3ddf336b69dc7846da63b410378ad598593238a885bb7633cace62b5ffcc32e`.
+  - **Repaired lock SHA-256** `e1bec0f0001c84dceb2c691f308d7a364b4476ef6d838d094c83180db6dbe031`.
+
+Both hashes use the Git blob contents with repository line endings.
+
+#### How the resolution was selected
+
+The initial exact-pin install left affected transitive versions. Targeting
+them cleared the audit but duplicated Angular tooling. I stopped a separate
+npm comparison that repeatedly replaced competing Angular peers. A smaller
+trial omitted required packages despite a clean audit. A later trial exposed
+Babel 7 to Angular's Babel 8 consumer. `npm ls --all` rejected that tree on
+Windows and Linux. None of those trial locks was selected.
+
+The following steps produced the selected resolution in a disposable copy
+with npm 11.19.1.
+
+1. Start from the original lock and the three approved manifest changes.
+   Keep the nested compiler dependencies. Omit only the 14 top-level lock
+   entries for the nine Angular pins, the three Angular DevKit packages,
+   `@schematics/angular` and Zod from the resolver input. Preserve everything
+   else, including optional platform entries.
+2. Run `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`.
+   Then run `npm update --package-lock-only --ignore-scripts --no-audit --no-fund body-parser qs cross-spawn fast-uri follow-redirects vite source-map-js`.
+3. Restore the original nested `@babel/code-frame`,
+   `@babel/helper-validator-identifier` and `js-tokens` records under
+   `@angular/compiler-cli/node_modules` if npm dropped them. Run the lock-only
+   install again to validate and serialise. Registry selection can change.
+   Compare with the committed graph and use normal `npm ci` for installs.
+
+#### Review of the resulting graph
+
+  - All proposed direct pins and all six preferred indirect targets resolved
+    exactly. Angular CLI uses Zod 4.6.6 and MCP server 2.3.1. The API uses
+    Zod 4.6.7. Angular build uses Vite 8.3.5. Express remains 5.2.1.
+  - The lock changed 87 existing records, added nine and removed one.
+    Three changed records describe workspaces. For the other 93 added or
+    changed packages, the npm registry tarball URL and SHA-512 integrity
+    matched. Declared Node ranges accepted 22.22.3, 24.15.0 and 24.21.0.
+  - Framework changes account for Angular DevKit, schematics, MCP core,
+    Next environment and native SWC packages. The CSS and build chains
+    account for PostCSS, Nano ID, Rolldown, Oxc, native bindings and WebAssembly
+    support. Shared Oxc types replaced the redundant nested copy. npm also
+    refreshed peer metadata on 12 unchanged Parcel watcher platform versions.
+    No override, forced installation or exception was needed.
+  - The Windows checkouts passed `npm ls --all`. I inspected package paths
+    with `npm explain`. The selected lock and manifests survived clean installs
+    unchanged. The working checkout was refreshed from the same lock and
+    passed both audits.
+  - The plan and index use planning metadata. The backlog and decision
+    register keep their established public document headers. The maintainer
+    keeps the original decision privately.
+
+### 9 December 2026 · Verification before review
+
+Two independent Windows exports used npm 11.19.1, Python 3.12.16,
+gherkin-official 42.0.1, timezone data, Chromium and OpenJDK 21.0.13.1.
+Both exports used the submitted manifests and lock. Tests used disposable services
+and separate ports. Elapsed times below are seconds for these local runs.
+
+| Node | `npm run verify` | `report:timings` | `report:html` | `test:tools` repeat |
+|---|---:|---:|---:|---:|
+| 24.21.0 | 315.130 | 0.482 | 105.721 | 2.077 |
+| 22.22.3 | 298.004 | 0.522 | 108.646 | 1.362 |
+
+  - **Both runtimes** passed types, 23 core units, four API contracts and
+    the oracle's 99 expected values. Each passed all 330 executions across
+    core (33), API (85), Angular (106) and Next.js (106). Step parity held.
+    The browser suites exercised Server Actions. The contracts covered
+    self-approval refusal, namespace separation and disabled production
+    test controls.
+  - **Input checks** against disposable loopback services returned 400 for
+    malformed JSON and an invalid request shape. An unknown fixture user
+    received 401 with both plain and compressed JSON. Health remained 200.
+  - **Negative control.** Before reports existed, the tooling run passed ten
+    tests and skipped one. After generating timings and HTML, each local
+    index linked all four reports with the expected counts. Both repeats
+    passed all 11 tests without skips, including clean parity and rejection
+    of the deliberately changed step. Both HTML builds observed exit 1
+    for that negative control. The Windows argument tests passed.
+  - **Linux.** A disposable x64 Debian container used Node 24.21.0 and
+    npm 11.19.1. A normal clean install preserved the manifests and lock.
+    `npm ls --all`, both audits, `npm run typecheck` and the production
+    `npm run build` commands for Angular and Next passed. Windows and Linux resolved the
+    expected native packages for SWC 16.4.6, Rolldown 1.2.16 and Oxc 0.156.0.
+    Linux resolved sharp 0.35.5 on both the original and repaired installs.
+    The compatibility check at the Node 22 floor ran on Windows. No other
+    platform or Node minor is claimed as exercised here.
+  - **Install notices.** npm reported four install scripts without explicit
+    allowScripts coverage (Parcel watcher, esbuild, lmdb and msgpackr-extract).
+    The existing policy was unchanged. Both platforms built successfully.
+  - **Review scope.** The eight files are the three manifests, the shared lock
+    and four records. The original decision table and approved design are
+    preserved. The local link, privacy, metadata and whitespace checks passed.
+
+Risk 4 remains in progress. Check the draft's hosted jobs and any change of
+base. The owner decides the merge. Only then verify main, rerun both audits,
+check the deployed revision and open all six report and reference links.
+Record that evidence before dating delivery or closing the risk.
