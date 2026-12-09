@@ -1,7 +1,7 @@
 ---
-version: 6
+version: 7
 created: 2026-11-03T16:50Z
-updated: 2026-12-09T15:38Z
+updated: 2026-12-09T18:55Z
 project: loan-origination-parity
 type: implementation-plan-index
 language: en-GB
@@ -11,6 +11,7 @@ language: en-GB
 
 | Item | Plan | Status |
 |---|---|---|
+| LOAN-MAINT-01 | [Dependency repair v1](2026-12-09_loan-maint-01-dependency-repair.md) | in-progress. Approved by the project owner on 2026-12-09. Local checks passed. Owner merge and main verification pending. |
 | LIFECYCLE-P7-B2 | [Development workflow v1](2026-12-09_lifecycle-p7-b2-workflow.md) | Implemented. Approved by the project owner on 2026-12-08. Verified 2026-12-09 in [PR 24](https://github.com/GBrooks1970/loan-origination-parity/pull/24). |
 | LOAN-DOCS | [Lowercase documentation v1](2026-12-08_loan-docs-lowercase.md) | Implemented. Approved by the project owner on 2026-12-08. Verified 2026-12-09 in [PR 22](https://github.com/GBrooks1970/loan-origination-parity/pull/22). |
 | Risk #3 | [Windows parity and report tooling](2026-11-03_risk-3-windows-report-tooling.md) | Delivered 2026-11-03 |

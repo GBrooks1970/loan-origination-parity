@@ -1,6 +1,6 @@
 # Decision Register — Loan Origination Parity
 
-**Last Updated:** 2026-09-28
+**Last Updated:** 2026-12-09
 **Scope:** Phase 0 architectural decisions for the loan origination parity showcase
 **Template:** `templates/decision-record.template.md`
 
@@ -290,6 +290,20 @@ Resolved from the npm registry and nodejs.org on 27 September 2026, checked twic
 | Angular (Phase 2, installed) | 22.2.0 | Re-checked 28 September 2026. **Angular CLI 22.2 requires Node `>=22.22.3` or `>=24.15.0`**, so the workspace `engines` minimum rose from 22.22.2 to 22.22.3. CI uses 24.21.0 from `.nvmrc` |
 | @axe-core/playwright | 4.13.0 | Phase 2 accessibility checks |
 | Next.js / React (Phase 3, installed) | 16.3.6 / 19.3.0 | Re-checked on the npm registry 28 September 2026: unchanged. `@types/react` and `@types/react-dom` 19.3.0. Turbopack production build; no experimental flags |
+
+### Maintenance update · 9 December 2026
+
+The table above preserves the versions used for the original phases.
+[LOAN-MAINT-01](implementation-plans/2026-12-09_loan-maint-01-dependency-repair.md#outcome) updates the shared
+lock to address the dependency audit while preserving the agreed majors,
+runtime floor, API, browser boundaries and parity rules.
+
+  - The Node service pins Zod 4.6.7. Express resolves body-parser 2.4.0.
+  - Angular framework packages and compiler-cli use 22.2.7. The CLI and
+    build tooling use 22.2.8. The CLI retains its own Zod 4.6.6.
+  - Next.js uses 16.4.6 with React 19.3.0. The locked sharp remains 0.35.5.
+  - Node 24.21.0, TypeScript 6.0.3 and the test harness pins are unchanged.
+    Review the plan outcome for checks and the outstanding owner decision.
 
 ---
 
