@@ -1,7 +1,7 @@
 ---
-version: 3
+version: 4
 created: 2026-11-03T16:50Z
-updated: 2026-12-08T20:43Z
+updated: 2026-12-09T14:20Z
 project: loan-origination-parity
 type: implementation-plan-index
 language: en-GB
@@ -11,5 +11,5 @@ language: en-GB
 
 | Item | Plan | Status |
 |---|---|---|
-| LOAN-DOCS | [Lowercase documentation v1](2026-12-08_loan-docs-lowercase.md) | in-progress. Approved by the project owner on 2026-12-08. Delivery in-progress. |
+| LOAN-DOCS | [Lowercase documentation v1](2026-12-08_loan-docs-lowercase.md) | Implemented. Approved by the project owner on 2026-12-08. Verified 2026-12-09 in [PR 22](https://github.com/GBrooks1970/loan-origination-parity/pull/22). |
 | Risk #3 | [Windows parity and report tooling](2026-11-03_risk-3-windows-report-tooling.md) | Delivered 2026-11-03 |

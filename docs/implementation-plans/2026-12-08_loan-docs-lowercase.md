@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-08T20:34Z
-updated: 2026-12-08T20:45Z
+updated: 2026-12-09T14:20Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-DOCS
-status: in-progress
+status: implemented
 approved: "2026-12-08"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-09"
+delivered-by: project owner
+pull-request: https://github.com/GBrooks1970/loan-origination-parity/pull/22
+merge-commit: 31e41f74cf41b278dd172f48b04a8bca8c1c3089
 language: en-GB
 ---
 
@@ -87,3 +90,19 @@ retained the uppercase display name despite the lowercase Git tree.
 Renaming through an unused intermediate name corrected it with a clean
 working tree. A fresh checkout used lowercase directly. The README now
 explains this distinction for existing checkouts.
+
+### 9 December 2026
+
+The owner merged [Loan 22](https://github.com/GBrooks1970/loan-origination-parity/pull/22)
+at 14:04:05 UTC (`31e41f7`) and [registry 149](https://github.com/NeoCognitus70/portfolio-prompts/pull/149)
+at 14:15:52 UTC (`2294acc`). The merges followed the planned order.
+I checked the deployed links after the second merge. There is no recorded
+pre-integration link check here. Both returned HTTP 200.
+
+The [published report](https://gbrooks1970.github.io/loan-origination-parity/)
+identified the Loan merge, passing parity and all four reports.
+[Linux CI](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48319399719)
+passed all eight jobs. The updated Windows checkout and Git both contain only
+lowercase `docs/`. All five resolved paths match. The former uppercase lookup
+fails exact matching. Historical files, specification and contract match the
+original blobs. Dependent work can resume with the corrected registry.
