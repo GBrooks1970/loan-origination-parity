@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-08T20:26Z
-updated: 2026-12-09T14:29Z
+updated: 2026-12-09T15:38Z
 project: loan-origination-parity
 type: implementation-plan
 item: LIFECYCLE-P7-B2
-status: in-progress
+status: implemented
 approved: "2026-12-08"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-09"
+delivered-by: project owner
+pull-request: https://github.com/GBrooks1970/loan-origination-parity/pull/24
+merge-commit: 97516d64bd96eb3bf97fcbc107d8cad6c505bfcb
 local-edition-created: 2026-12-09T14:22Z
 language: en-GB
 ---
@@ -76,3 +79,35 @@ advisories including eight high and two critical. No pins changed.
   - Check standalone navigation and authority before publication. Review
     the earlier records PR first. Verify the final base, CI, owner merge
     decision, main and deployed reports before recording delivery.
+
+### 9 December 2026 · Workflow accepted
+
+The owner merged [path records 23](https://github.com/GBrooks1970/loan-origination-parity/pull/23) at 15:28:00 UTC, then
+[workflow 24](https://github.com/GBrooks1970/loan-origination-parity/pull/24) at 15:28:25 UTC. The second merge `97516d6`
+has the same tree as the tested `2c28d83`. Only four workflow documents
+changed relative to the first merge `74d7fab`. Both decisions remain indexed.
+
+  - **Standalone checks.** A clean export resolved 18 local references
+    across the workflow and planning records. Removing the workflow heading
+    and breaking its index link each failed independently. Both repairs
+    passed. Git and the Windows checkout use lowercase `docs/`.
+    The proposal and replacement exercise used disposable fixtures and
+    manual review. No independent agent run is claimed.
+  - **Integration.** The [PR run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48324630224) passed
+    the build and checks. Deployment skipped as expected. Both
+    [records main](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48336650479) and
+    [workflow main](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48336744574) passed all eight jobs.
+    The workflow merge passed types, 23 units, four contract tests, the
+    99-value oracle, all four surface suites (33, 85, 106 and 106), parity,
+    timings, HTML generation and publication.
+  - **Report-dependent check.** The static job passed ten tooling tests and
+    skipped the planted mismatch before reports existed. The local repeat
+    on the identical tree used real reports, rejected the changed step and
+    passed all 11 tests. The 13 install advisories remain outside this change.
+  - **Publication.** The [evidence page](https://gbrooks1970.github.io/loan-origination-parity/)
+    and deployment `8414311295` identified the workflow merge.
+    All four linked reports opened with the
+    expected counts. The decision register and OpenAPI links returned HTTP 200.
+
+Keep the project resting. Review the evidence separately. The owner retains
+the next merge decision.
