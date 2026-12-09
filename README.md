@@ -9,6 +9,39 @@ A UK unsecured personal loan origination workbench. One domain engine is exercis
 
 The rules are modelled on UK consumer credit obligations and simplified for testability. They are not a compliance implementation.
 
+## Development Workflow
+
+Phases 0 to 4 are complete. Keep the project resting until the owner selects
+new work. A passing build or an old worklist grants no implementation authority.
+
+  - **What is current?** Compare Git, open PRs, the [backlog](docs/backlog.md)
+    and [plan index](docs/implementation-plans/_index.md). Read the
+    [specification](docs/.design/loan-origination-platform-specification.md),
+    [OpenAPI contract](docs/.architecture/openapi.yaml) and
+    [decision register](docs/decision-register.md) before proposing a change.
+    Request missing handover or approval evidence from the maintainer.
+  - **Does this need a plan?** Record the reason for routine read-only work,
+    planning, typo corrections or factual records. For substantive changes,
+    use the [template](docs/templates/implementation-plan.template.md).
+    Save and index the full design under lowercase `docs/implementation-plans/`.
+    Present the exact version and stop for explicit owner approval.
+  - **May implementation start?** Record scope, version, owner, date and
+    merge authority. Keep private evidence with the maintainer. Commit the
+    approved plan and index first. Recheck on resume, each loop and before
+    delegation. Stop if evidence is absent, withdrawn, stale or superseded.
+    Link material revisions both ways and obtain fresh approval. Report holds
+    and skip dependent work when unattended.
+  - **What proves delivery?** Follow [Run it](#run-it) and the
+    [workflow](.github/workflows/ci.yml). Check contract, oracle, all four
+    surfaces, parity and rejection of the planted mismatch. Generate timings
+    and HTML, then rerun `npm run test:tools` with reports available. Record
+    skips or gaps. Obtain a separate owner decision for each merge. Verify
+    main, deployed revision and links before dating delivery.
+  - **What should the next engineer know?** Append results, SHAs, deviations
+    and remaining decisions to Outcome. Update the index through review.
+    Link [implementation logs](docs/implementation-logs/) and
+    [walkthroughs](docs/walkthroughs/) where available. Preserve earlier evidence.
+
 ## Surfaces
 
 | Surface | Package | Phase | Status |
