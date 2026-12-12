@@ -1,7 +1,7 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 11. Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
-**Last Updated:** 2026-12-09
+**Version:** 12. A fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Last Updated:** 2026-12-12
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
 This backlog tracks the open risks and candidate work left after all four roadmap phases, ordered by priority score (highest first). Only evidence-backed items are listed.
@@ -105,6 +105,7 @@ These items have not been requested. They are candidates, not commitments.
 2. **`@serenity-js/rest` for the API ability** — effort not estimated, not requested. Replace the hand-written `CallLoanApi` HTTP calls.
 3. **`@serenity-js/web` for browser reports** — effort not estimated, not requested. Revisits the trade-off recorded in DR-016.
 4. **MSW component-state tier** — effort not estimated, not requested. The optional tier described in DR-011.
+5. **Fail the expected-value oracle when it reads no scenarios** — effort not estimated, not requested. `tools/check-expected-values.py` (`check:oracle`, the CI "Expected-value oracle" step) checks the §13 fixtures and then every scenario it finds under `features-shared/`. With no feature files it checks only the fixtures and prints PASS, so a moved or emptied feature folder leaves the gate green, and no test feeds it bad input. Suggested: fail when zero scenarios are read (or fewer than the known count), with a test that runs it against an empty folder and expects failure. Source: the portfolio verdict-script survey (P-15), [section 2.1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md#21-gates-found-to-pass-on-empty-or-missing-input), read at main `ce40d16`.
 
 ---
 
