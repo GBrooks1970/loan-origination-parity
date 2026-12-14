@@ -1,13 +1,15 @@
 ---
 version: 1
 created: 2026-12-14T21:05Z
-updated: 2026-12-14T21:05Z
+updated: 2026-12-14T21:19Z
 project: loan-origination-parity
 type: implementation-plan
 item: Potential Next Step 5
-status: proposed
-approved: in-progress
-delivered: pending
+status: in-progress
+approved: "2026-12-14"
+approved-by: project owner
+merge-authority: owner
+delivered: in-progress
 language: en-GB
 ---
 
@@ -177,8 +179,17 @@ No project file was changed.
 
 ## Owner authorisation
 
-Pending. This version is presented in full and work stops here until the owner approves it. No
-merge authority is asked for here; each merge needs its own decision.
+The project owner approved version 1 in full on 2026-12-14:
+
+> Approve as recommended
+
+  - **D1 (a):** Potential Next Step 5 is selected as new work. The project returns to resting
+    afterwards.
+  - **D2 (a):** the exact count the specification records (40), with a separate message for zero.
+  - **D3 (a):** a Python `unittest` file, run by `check:oracle` before the oracle.
+  - **D4 (a):** Potential Next Step 6 is left for a separate plan.
+  - **D5 (a):** one implementation PR.
+  - **Merge authority:** not given here; each merge needs the owner's own decision.
 
 ## Outcome
 
