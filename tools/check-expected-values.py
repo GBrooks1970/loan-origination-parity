@@ -33,6 +33,10 @@ REASON = {"R01_AGE": "ELIGIBILITY_AGE", "R02_CREDIT_BAND": "CREDIT_HISTORY",
           "R03_DSR": "AFFORDABILITY_DSR", "R04_RESIDUAL_INCOME": "AFFORDABILITY_RESIDUAL"}
 STATUS_FOR = {"ACCEPT": "AWAITING_APPROVAL", "REFER": "REFERRED", "DECLINE": "DECLINED"}
 TWO = D("0.01")
+# The scenarios this oracle checks, as the specification records them (§13 checklist: 99 values across 40
+# scenarios). A run that checks none, or another number, has not checked the feature store: an empty or
+# missing folder, or steps the oracle no longer recognises, once ended PASS (Potential Next Step 5).
+EXPECTED_SCENARIOS = 40
 
 
 # --- Reference model (specification §5) ---------------------------------------
@@ -188,13 +192,14 @@ def check_fixtures(failures) -> int:
     return n
 
 
-def main() -> int:
+def main(root: str = ROOT) -> int:
+    """Checks the fixtures and every scenario under root; returns the exit code."""
     failures: list[str] = []
     checked = check_fixtures(failures)
     scenarios = 0
-    for path in sorted(glob.glob(os.path.join(ROOT, "**", "*.feature"), recursive=True)):
+    for path in sorted(glob.glob(os.path.join(root, "**", "*.feature"), recursive=True)):
         doc = Parser().parse(open(path, encoding="utf-8").read())
-        rel = os.path.relpath(path, ROOT)
+        rel = os.path.relpath(path, root)
         for name, steps, values in expand(doc["feature"]):
             n = check_scenario(rel, name, steps, values, failures)
             if n:
@@ -204,9 +209,21 @@ def main() -> int:
     float_dsr = f"{(400.30 + 300.00) / 2000.00 * 100:.2f}"
     print(f"Checked {checked} expected values across {scenarios} scenarios and the §13 fixtures.")
     print(f"Float trap: (400.30 + 300.00) / 2000.00 x 100 formats as {float_dsr} in IEEE 754; decimal half-even gives 35.02.")
+    if scenarios == 0:
+        count_problem = ("FAIL — no scenario was checked: the feature folder is empty, missing, "
+                         "or its steps no longer match the oracle.")
+    elif scenarios != EXPECTED_SCENARIOS:
+        count_problem = (f"FAIL — checked {scenarios} scenarios; the specification records {EXPECTED_SCENARIOS}. "
+                         "Update EXPECTED_SCENARIOS only with a matching change to the feature files "
+                         "and the specification §13.")
+    else:
+        count_problem = None
     if failures:
         print(f"\nFAIL — {len(failures)} mismatch(es):")
         print("\n".join(failures))
+    if count_problem:
+        print(f"\n{count_problem}")
+    if failures or count_problem:
         return 1
     print("PASS — every checked expected value agrees with the reference model.")
     return 0
