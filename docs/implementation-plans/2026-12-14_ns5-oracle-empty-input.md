@@ -1,15 +1,18 @@
 ---
-version: 1
+version: 2
 created: 2026-12-14T21:05Z
-updated: 2026-12-14T21:19Z
+updated: 2026-12-14T21:38Z
 project: loan-origination-parity
 type: implementation-plan
 item: Potential Next Step 5
-status: in-progress
+status: implemented
 approved: "2026-12-14"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-14"
+delivered-by: pull-request
+pull-request: 32
+merge-commit: 1223877
 language: en-GB
 ---
 
@@ -193,4 +196,28 @@ The project owner approved version 1 in full on 2026-12-14:
 
 ## Outcome
 
-Pending.
+Delivered on 2026-12-14 as designed, with no change of scope. Both merges were made on the
+owner's instruction "Merge both".
+
+| Pull request | Content | Merged (UTC) | Merge commit |
+|---|---|---|---|
+| 31 | This plan, the approval and index v10 | 2026-12-14 21:36 | `d29fc24` |
+| 32 | The count rule, the six negative controls, `check:oracle` and the records | 2026-12-14 21:37 | `1223877` |
+
+  - **Must-fail:** with only the folder argument added, 4 of the 6 tests failed: empty folder,
+    missing folder, renamed steps and too few scenarios. After the rule, 6 of 6 pass.
+  - **Probes:** an empty folder, a missing folder and renamed steps each exited 0 before and exit
+    1 now.
+  - **Local:** `npm run typecheck` exits 0. `npm run test:unit` gives 23/23 and 4/4; the tools
+    tests give 10 passed and 1 skipped, the same as before.
+  - **Hosted CI on PR 32 (run 49395909586):** every job passed. The "Expected-value oracle" step
+    printed "Ran 6 tests", then "Checked 99 expected values across 40 scenarios and the §13
+    fixtures", then PASS.
+  - **Main CI at `1223877`:** run 49399094771 passed every job, including Publish reports to GitHub Pages. The oracle step printed "Ran 6 tests", then "Checked 99 expected values across 40 scenarios".
+  - **Remaining:**
+      - Potential Next Step 6 (parity-gate fixtures) stays a candidate (D4).
+      - The Windows `python3` launcher (review Q-04) is unchanged.
+      - The project returns to resting.
+  - **Evidence:** the
+    [implementation log](../implementation-logs/2026-12-14_ns5-oracle-empty-input.md) and the
+    [walkthrough](../walkthroughs/2026-12-14_ns5-oracle-empty-input.md).
