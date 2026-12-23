@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-23T17:40Z
-updated: 2026-12-23T17:54Z
+updated: 2026-12-23T18:15Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-MAINT-02
-status: approved
+status: in-progress
 approved: "2026-12-23"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -270,4 +270,30 @@ then run `npm ci` and `npm run verify`. That restores the known findings.
 
 ## Outcome
 
-Pending.
+Delivery is in progress. The merge decision and the checks on main are open.
+
+### 23 December 2026 · Verification before review
+
+Main was still `0ec20fd` and the advisories matched the plan. The approval
+commit `3aa5eef` precedes the dependency commit `99e93c0`. Its lock is
+identical to the lock tested in the trial, apart from line endings.
+
+| Check | Node 24.18.0 | Node 22.22.3 |
+|---|---|---|
+| `npm ci`, lock unchanged, `npm ls --all` | Pass | Pass |
+| Typecheck and Kanban check | Pass | Pass |
+| Core unit and API contract tests | 23 and 4 pass | 23 and 4 pass |
+| Tooling tests with reports present | 11 pass, 0 skipped | 11 pass, 0 skipped |
+| Oracle | 99 values, 40 scenarios | 99 values, 40 scenarios |
+| Core, API, Angular, Next.js scenarios | 33, 85, 106, 106 pass | 33, 85, 106, 106 pass |
+| Parity gate | PARITY PASS | PARITY PASS |
+
+  - **Audits.** Both exited non-zero on `0ec20fd`, with 15 and 1 findings.
+    Both report zero on the change.
+  - **Method.** I ran the steps of `npm run verify` separately, on Windows, in
+    disposable copies. The API suite used port 8102 because Docker Desktop
+    held port 8000.
+  - **Left to CI.** Linux, Node 24.21.0 and the HTML reports with their planted
+    mismatch.
+  - **Additional record.** The changelog was updated as well. Step 5 did not
+    name it.
