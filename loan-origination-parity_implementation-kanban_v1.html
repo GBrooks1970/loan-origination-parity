@@ -69,12 +69,13 @@
 <body>
   <header>
     <h1>loan-origination-parity — Implementation Kanban v1</h1>
-    <p>Generated from the project backlog. 5 ticket(s).</p>
+    <p>Generated from the project backlog. 6 ticket(s).</p>
   </header>
   <div class="stats" id="stats-bar">
-    <div class="stat"><span class="num">5</span><span class="lbl">Total</span></div>
+    <div class="stat"><span class="num">6</span><span class="lbl">Total</span></div>
+    <div class="stat"><span class="num">1</span><span class="lbl">In Progress</span></div>
     <div class="stat"><span class="num">5</span><span class="lbl">Done</span></div>
-    <div class="stat" style="margin-left:auto;color:var(--muted)"><span class="lbl">v1 · 2026-12-23 16:54:23Z</span></div>
+    <div class="stat" style="margin-left:auto;color:var(--muted)"><span class="lbl">v1 · 2026-12-23 17:57:46Z</span></div>
   </div>
   <div class="filters">
     <span id="w-phase" hidden><label>Phase:</label><select id="f-phase"><option value="all">All phases</option></select></span>
@@ -84,8 +85,8 @@
     <span id="shown-count" style="margin-left:auto;color:var(--muted)"></span>
   </div>
   <div class="board" id="board"></div>
-  <script id="payload-tickets" type="application/json">[{"id":"RES-RISK-4-DEPENDENCY-AUDIT-FAILURES","title":"Risk #4: Dependency audit failures","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-3-THE-PARITY-GATE-AND","title":"Risk #3: the parity gate and report scripts do not run on Windows","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-2-CI-RUNNERS-MOVE-TO","title":"Risk #2: CI runners move to Ubuntu 26 from 19 October 2026","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-1-CI-ACTIONS-RUN-ON","title":"Risk #1: CI actions run on the deprecated Node 20 runtime","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-BROWSER-HARNESS-EARLY-REFUSAL-RACE","title":"Browser harness early-refusal race","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"}]</script>
-  <script id="payload-stats" type="application/json">{"total":5,"byStatus":{"Done":5},"byPhase":{},"byPriority":{},"byType":{},"generatedAt":"2026-12-23 16:54:23Z","version":"1"}</script>
+  <script id="payload-tickets" type="application/json">[{"id":"RISK-5","title":"December 2026 dependency audit findings","priority":"MEDIUM","score":11,"blockedBy":[],"blocks":[],"backlogStatus":"Ready","status":"In Progress"},{"id":"RES-RISK-4-DEPENDENCY-AUDIT-FAILURES","title":"Risk #4: Dependency audit failures","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-3-THE-PARITY-GATE-AND","title":"Risk #3: the parity gate and report scripts do not run on Windows","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-2-CI-RUNNERS-MOVE-TO","title":"Risk #2: CI runners move to Ubuntu 26 from 19 October 2026","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-RISK-1-CI-ACTIONS-RUN-ON","title":"Risk #1: CI actions run on the deprecated Node 20 runtime","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"},{"id":"RES-BROWSER-HARNESS-EARLY-REFUSAL-RACE","title":"Browser harness early-refusal race","blockedBy":[],"blocks":[],"backlogStatus":"Done","status":"Done"}]</script>
+  <script id="payload-stats" type="application/json">{"total":6,"byStatus":{"In Progress":1,"Done":5},"byPhase":{},"byPriority":{"MEDIUM":1},"byType":{},"generatedAt":"2026-12-23 17:57:46Z","version":"1"}</script>
   <script>
 (function () {
   var TICKETS = JSON.parse(document.getElementById('payload-tickets').textContent);

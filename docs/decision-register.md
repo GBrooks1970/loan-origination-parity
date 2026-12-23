@@ -307,6 +307,20 @@ runtime floor, API, browser boundaries and parity rules.
     Both audits returned zero findings on `6907147`. The [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/48387256923)
     passed all eight jobs and published the verified parity reports.
 
+### Maintenance update · 23 December 2026
+
+[LOAN-MAINT-02](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md)
+clears newly published audit findings within the agreed majors.
+
+  - Angular CLI and build tooling use 22.3.2, which brings Vite 8.3.8. The
+    framework packages and compiler-cli stay at 22.2.7.
+  - Serenity/JS uses 3.49.3. Cucumber stays at 13.2.1.
+  - The root `package.json` overrides Cucumber's semver to 7.8.6. Cucumber
+    13.3.0, the latest release, still pins 7.8.5. Upstream has
+    [merged the fix](https://github.com/cucumber/cucumber-js/pull/2999).
+    Remove the override when a release includes it.
+  - Next.js, React, Express, Zod, Playwright, TypeScript and Node are unchanged.
+
 ---
 
 ## DR-010: Server Actions tested through the browser only
