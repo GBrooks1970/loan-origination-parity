@@ -1,6 +1,6 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 16. Implementation Kanban board added on 2026-12-23 under the owner-approved portfolio [P-13 stage 4 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md); Risk #4's heading now follows the form the board reads, and its content is unchanged. Version 15: Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Version:** 17. Risk #5 opened on 2026-12-23 for the December audit findings, under the owner-approved [LOAN-MAINT-02 plan](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md). Version 16: Implementation Kanban board added on 2026-12-23 under the owner-approved portfolio [P-13 stage 4 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md); Risk #4's heading now follows the form the board reads, and its content is unchanged. Version 15: Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
 **Last Updated:** 2026-12-23
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
@@ -28,7 +28,24 @@ None.
 
 ### MEDIUM Priority (Score: 10–19)
 
-None.
+#### Risk #5: December 2026 dependency audit findings — Score: 11
+
+**Status:** IN PROGRESS
+
+  - **Score** is 11: security impact 2, breakage probability 5, maintenance
+    burden 4. No finding was judged exploitable as the project is configured,
+    so security scores low. Breakage reflects a new Angular build chain.
+    These are judgements.
+  - **Baseline** at `0ec20fd` on 23 December 2026 was 15 affected package
+    entries: 2 critical, 5 high and 8 moderate. The production audit had one,
+    moderate.
+  - **Change.** Angular build and CLI 22.3.2, Serenity/JS 3.49.3, patched
+    parsers and semver in the lock, and one npm override for Cucumber.
+  - **Follow-up.** Remove the Cucumber override from `package.json` when a
+    Cucumber release pins semver 7.8.6 or later.
+  - **See** the owner-approved
+    [LOAN-MAINT-02 plan](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md)
+    for the evidence on each finding.
 
 ---
 
@@ -88,9 +105,9 @@ None.
 | Priority | Count | Total Effort | Status Distribution |
 |---|---|---|---|
 | HIGH (20–30) | 0 | 0 hrs | — |
-| MEDIUM (10–19) | 0 | 0 hrs | — |
+| MEDIUM (10–19) | 1 | Not estimated | 1 in progress |
 | LOW (0–9) | 0 | 0 hrs | — |
-| **Total Outstanding** | **0** | **0 hrs** | **None** |
+| **Total Outstanding** | **1** | **Not estimated** | **1 in progress** |
 | Resolved | 5 | 3 hrs for risks #1–3. Risk #4 had a one-day estimate. | Four numbered risks and the browser race |
 
 ---
