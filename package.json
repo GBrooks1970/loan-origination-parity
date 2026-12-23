@@ -25,6 +25,11 @@
     "verify": "npm run typecheck && npm run test:unit && npm run check:oracle && npm run test:core && npm run test:api && npm run test:angular && npm run test:nextjs && npm run check:parity",
     "build:core": "npm run build -w @lop/domain-core",
     "test:angular": "node tools/run-ui-suite.mjs angular",
-    "test:nextjs": "node tools/run-ui-suite.mjs nextjs"
+    "test:nextjs": "node tools/run-ui-suite.mjs nextjs",
+    "lint:kanban": "generate-kanban --project loan-origination-parity --dialect risk-block --check",
+    "kanban:sync": "generate-kanban --project loan-origination-parity --dialect risk-block"
+  },
+  "devDependencies": {
+    "portfolio-kanban-generator": "1.2.1"
   }
 }

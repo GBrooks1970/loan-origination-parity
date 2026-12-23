@@ -3,6 +3,7 @@
 **Status:** Phases 0–4 complete (28 September 2026). The parity gate passed on 10 of 10 CI runs with no retries.
 **Origin:** seeded from `project-specs/loan-origination-parity/` in [`test-automation-portfolio`](https://github.com/GBrooks1970/test-automation-portfolio) at `e4b915d` (DR-001)
 **Test reports:** [parity evidence page](https://gbrooks1970.github.io/loan-origination-parity/) with Serenity BDD HTML reports for all four surfaces, published from CI on every green build of `main`
+**Kanban board:** [backlog board](https://gbrooks1970.github.io/loan-origination-parity/kanban/), generated from [`docs/backlog.md`](docs/backlog.md)
 **Why this project:** [`multi-stack-parity-outlines-critique.md`](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/project-specs/potential-project-outlines/multi-stack-parity-outlines-critique.md) §5
 
 A UK unsecured personal loan origination workbench. One domain engine is exercised through four surfaces (in-memory core, Node.js REST API, Angular SPA, Next.js backend-for-frontend) by one Serenity/JS Screenplay harness reading one Gherkin store. The showcase proves **surface portability across three web paradigms** and **server-side authorisation that holds when the UI is bypassed**.
@@ -108,10 +109,10 @@ npm run verify
 
 `.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and by hand (`workflow_dispatch`):
 
-1. **Static:** typecheck, unit and contract tests, the oracle.
+1. **Static:** the Kanban board check (`npm run lint:kanban`), typecheck, unit and contract tests, the oracle.
 2. **Surface (core / api / angular / nextjs):** the four surfaces in parallel, each uploading its Cucumber messages and Serenity/JS JSON.
 3. **Parity gate and measured timings:** after all of the above, collects the four reports, runs the gate and writes the timings table to the job summary.
-4. **Serenity BDD HTML reports:** builds the per-surface reports and index page on every run.
+4. **Serenity BDD HTML reports:** builds the per-surface reports and index page on every run, then adds the Kanban board at `/kanban/`.
 5. **Publish reports to GitHub Pages:** on `main` only, and only when the parity gate and the report build both passed.
 
 ## Layout
