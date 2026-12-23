@@ -1,7 +1,7 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 15. Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
-**Last Updated:** 2026-12-14
+**Version:** 16. Implementation Kanban board added on 2026-12-23 under the owner-approved portfolio [P-13 stage 4 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md); Risk #4's heading now follows the form the board reads, and its content is unchanged. Version 15: Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Last Updated:** 2026-12-23
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
 This backlog tracks the open risks and candidate work left after all four roadmap phases, ordered by priority score (highest first). Only evidence-backed items are listed.
@@ -40,7 +40,7 @@ None.
 
 ### Resolved Risks
 
-#### Risk #4 · Dependency audit failures
+#### Risk #4: Dependency audit failures ✅ Resolved
 
   - **Status** is COMPLETE. The owner merged [PR 26](https://github.com/GBrooks1970/loan-origination-parity/pull/26) on
     9 December 2026. All four product phases remain complete.
@@ -124,4 +124,5 @@ These items have not been requested. They are candidates, not commitments.
 - Cross-reference code review findings in `.review/`.
 - Mark completion dates when items move to ✅ Resolved.
 - Update effort estimates with actuals after completion.
+- The Kanban board is generated from this file. After an edit, run `npm run kanban:sync` and commit the board. An open item needs the heading `#### Risk <ref>: <title> — Score: N` to get a card. Other headings can be skipped without a warning, so check the ticket count.
 - Decisions are recorded in [`docs/decision-register.md`](decision-register.md), not in `docs/adr/`.

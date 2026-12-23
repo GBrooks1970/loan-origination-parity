@@ -40,6 +40,11 @@ jobs:
           npm ci
           pip install gherkin-official==42.0.1
 
+      # Fails when the committed board differs from what docs/backlog.md generates. A pass must
+      # print "kanban: in sync"; a log without a "kanban:" line means the gate did not run.
+      - name: Kanban board matches the backlog
+        run: npm run lint:kanban
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -176,6 +181,16 @@ jobs:
 
       - name: Build the HTML reports
         run: npm run report:html
+
+      # Runs after the reports, because building them clears the site folder.
+      - name: Add the Kanban board to the site
+        run: |
+          site=test-harnesses/harness-serenity/target/site/report
+          mkdir "$site/kanban"
+          cp loan-origination-parity_implementation-kanban_v1.html "$site/kanban/index.html"
+          grep -q 'id="payload-tickets"' "$site/kanban/index.html"
+          grep -q '"id":"RES-RISK-1-' "$site/kanban/index.html"
+          echo "board payload present"
 
       - name: Upload the site for GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
