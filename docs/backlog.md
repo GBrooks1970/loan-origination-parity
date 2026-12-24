@@ -1,6 +1,6 @@
 # Loan Origination Parity — Backlog
 
-**Version:** 17. Risk #5 opened on 2026-12-23 for the December audit findings, under the owner-approved [LOAN-MAINT-02 plan](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md). Version 16: Implementation Kanban board added on 2026-12-23 under the owner-approved portfolio [P-13 stage 4 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md); Risk #4's heading now follows the form the board reads, and its content is unchanged. Version 15: Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
+**Version:** 18. Risk #5 closed on 2026-12-23 after verification on main (PR 35, `4404e0b`), and removing its Cucumber override is listed as Potential Next Step 7. Version 17: Risk #5 opened on 2026-12-23 for the December audit findings, under the owner-approved [LOAN-MAINT-02 plan](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md). Version 16: Implementation Kanban board added on 2026-12-23 under the owner-approved portfolio [P-13 stage 4 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md); Risk #4's heading now follows the form the board reads, and its content is unchanged. Version 15: Potential Next Step 5 merged on 2026-12-14 (PR 32, `1223877`); the project returns to resting. Version 14: Potential Next Step 5 delivered on 2026-12-14 under the owner-approved [plan](implementation-plans/2026-12-14_ns5-oracle-empty-input.md): the expected-value oracle fails unless it checks the 40 scenarios the specification records. Version 13: a sixth candidate is listed under Potential Next Steps, from P-15 batch 2 of the portfolio verdict-script survey; it is not requested. Version 12: a fifth candidate is listed under Potential Next Steps, from the portfolio verdict-script survey (P-15); it is not requested. Version 11: Risk #4 closed after verification on main. Version 10 opened the dependency review. Version 9 consolidated documentation under lowercase paths. Version 8 recorded the resolution of Risk #3 (Windows parity and report tooling) with shared `tools/report-paths.mjs`, `fileURLToPath`, shell-free Serenity BDD CLI resolution, and 11 unit/integration tests (`npm run test:tools`); version 7 extended Risk #3 to cover `build-reports.mjs` and `report-timings.mjs`; version 6 added Risk #3; Risk #2 (Ubuntu 26 runner migration) resolved by a green trial run
 **Last Updated:** 2026-12-23
 **Based on:** [Phase 4 walkthrough](walkthroughs/2026-09-28_phase-4-parity-hardening.md) and the CI warnings on every run since Phase 1; version 2 records the resolution of Risk #1; version 4 adds Risk #2 from the runner notice on every CI job; version 5 records its resolution; version 8 records the resolution of Risk #3 ([Windows report tooling walkthrough](walkthroughs/2026-11-03_risk-3-windows-report-tooling.md))
 
@@ -28,24 +28,7 @@ None.
 
 ### MEDIUM Priority (Score: 10–19)
 
-#### Risk #5: December 2026 dependency audit findings — Score: 11
-
-**Status:** IN PROGRESS
-
-  - **Score** is 11: security impact 2, breakage probability 5, maintenance
-    burden 4. No finding was judged exploitable as the project is configured,
-    so security scores low. Breakage reflects a new Angular build chain.
-    These are judgements.
-  - **Baseline** at `0ec20fd` on 23 December 2026 was 15 affected package
-    entries: 2 critical, 5 high and 8 moderate. The production audit had one,
-    moderate.
-  - **Change.** Angular build and CLI 22.3.2, Serenity/JS 3.49.3, patched
-    parsers and semver in the lock, and one npm override for Cucumber.
-  - **Follow-up.** Remove the Cucumber override from `package.json` when a
-    Cucumber release pins semver 7.8.6 or later.
-  - **See** the owner-approved
-    [LOAN-MAINT-02 plan](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md)
-    for the evidence on each finding.
+None.
 
 ---
 
@@ -56,6 +39,23 @@ None.
 ---
 
 ### Resolved Risks
+
+#### Risk #5: December 2026 dependency audit findings ✅ Resolved
+
+  - **Status** is COMPLETE. [PR 35](https://github.com/GBrooks1970/loan-origination-parity/pull/35) was merged on the
+    owner's authorisation on 23 December 2026.
+  - **Original priority** was 11: security impact 2, breakage probability 5,
+    maintenance burden 4. No finding was judged exploitable as the project is
+    configured, so security scored low. Breakage reflected a new Angular build
+    chain. These are judgements.
+  - **Baseline** at `0ec20fd` on 23 December was 15 affected package entries:
+    2 critical, 5 high and 8 moderate. The production audit had one, moderate.
+  - **Resolution.** Angular build and CLI 22.3.2, Serenity/JS 3.49.3, patched
+    parsers and semver in the lock, and one npm override for Cucumber. On
+    `4404e0b` both audits report zero. All 330 scenario executions passed, and
+    the published reports matched the merge. See the
+    [delivery checks](implementation-plans/2026-12-23_loan-maint-02-audit-remediation.md#acceptance-on-main).
+  - **Follow-up** is Potential Next Step 7, removing the override.
 
 #### Risk #4: Dependency audit failures ✅ Resolved
 
@@ -105,10 +105,10 @@ None.
 | Priority | Count | Total Effort | Status Distribution |
 |---|---|---|---|
 | HIGH (20–30) | 0 | 0 hrs | — |
-| MEDIUM (10–19) | 1 | Not estimated | 1 in progress |
+| MEDIUM (10–19) | 0 | 0 hrs | — |
 | LOW (0–9) | 0 | 0 hrs | — |
-| **Total Outstanding** | **1** | **Not estimated** | **1 in progress** |
-| Resolved | 5 | 3 hrs for risks #1–3. Risk #4 had a one-day estimate. | Four numbered risks and the browser race |
+| **Total Outstanding** | **0** | **0 hrs** | **—** |
+| Resolved | 6 | 3 hrs for risks #1–3. Risk #4 had a one-day estimate. Risk #5 was not estimated. | Five numbered risks and the browser race |
 
 ---
 
@@ -124,6 +124,7 @@ These items have not been requested. They are candidates, not commitments.
 4. **MSW component-state tier** — effort not estimated, not requested. The optional tier described in DR-011.
 5. **Fail the expected-value oracle when it reads no scenarios** — delivered 2026-12-14; see [Delivered from Potential Next Steps](#delivered-from-potential-next-steps). The number is kept so that step 6 keeps its number.
 6. **Test the parity gate with empty, malformed and mismatched reports** — effort not estimated, not requested. Added 2026-12-13 from P-15 batch 2 of the portfolio [verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md), read at `ce40d16` and re-checked at `89c4e45`, under the owner-approved [batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md). `tools/check-parity.mjs` (`check:parity`, the CI "Parity gate") is tested with a missing surface report and a tampered step, but the tampered-step test is skipped unless real reports exist, and the static CI job has none. No test feeds it an empty, zero-byte or malformed ndjson file, or a count mismatch. Suggested: committed fixture reports for each of those cases, so the tests run in the static job and expect `PARITY FAIL`. The survey's other row here, `tools/build-reports.mjs`, was closed by owner decision: its built-in check is itself a negative control for this gate.
+7. **Remove the Cucumber override**: effort not estimated, not requested. Added 2026-12-23 from Risk #5. Delete the `overrides` entry from the root `package.json` when a Cucumber release pins semver 7.8.6 or later, then confirm that both audits stay at zero.
 
 ---
 

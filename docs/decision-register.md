@@ -320,6 +320,9 @@ clears newly published audit findings within the agreed majors.
     [merged the fix](https://github.com/cucumber/cucumber-js/pull/2999).
     Remove the override when a release includes it.
   - Next.js, React, Express, Zod, Playwright, TypeScript and Node are unchanged.
+  - [PR 35](https://github.com/GBrooks1970/loan-origination-parity/pull/35) was merged on the owner's authorisation on 23 December 2026.
+    Both audits returned zero findings on `4404e0b`. The [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/51442962029)
+    passed all eight jobs and published the verified parity reports.
 
 ---
 

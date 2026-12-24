@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-23T17:40Z
-updated: 2026-12-23T18:15Z
+updated: 2026-12-23T22:13Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-MAINT-02
-status: in-progress
+status: implemented
 approved: "2026-12-23"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-23"
+delivered-by: project owner
+pull-request: https://github.com/GBrooks1970/loan-origination-parity/pull/35
+merge-commit: 4404e0b4b74bf8b1ed1ec80fc5ff6fb2da635ca3
 language: en-GB
 ---
 
@@ -270,7 +273,8 @@ then run `npm ci` and `npm run verify`. That restores the known findings.
 
 ## Outcome
 
-Delivery is in progress. The merge decision and the checks on main are open.
+Delivered on 23 December 2026. The owner authorised the merge separately, and
+the checks on main passed.
 
 ### 23 December 2026 · Verification before review
 
@@ -297,3 +301,25 @@ identical to the lock tested in the trial, apart from line endings.
     mismatch.
   - **Additional record.** The changelog was updated as well. Step 5 did not
     name it.
+
+### Acceptance on main
+
+  - **Integration.** [PR 35](https://github.com/GBrooks1970/loan-origination-parity/pull/35)
+    was merged on 23 December 2026 at 21:32:02 UTC as `4404e0b`. The merge and
+    the reviewed head `686dfd3` share Git tree
+    `6ba72ff3cd75061da98fae6bc968de08c5ad1013`.
+  - **Audits.** On an export of the merged tree, `npm audit` and
+    `npm audit --omit=dev` both exited zero with zero findings.
+  - **Hosted checks.** The [PR run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/51404330592)
+    passed seven jobs, and Pages correctly skipped the PR. The
+    [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/51442962029)
+    passed all eight, on Linux with Node 24.21.0. Scenarios passed 33 of 33 on
+    core, 85 of 85 on the API, and 106 of 106 on both Angular and Next.js, with
+    PARITY PASS. The report build detected the planted mismatch.
+  - **Publication.** The [evidence page](https://gbrooks1970.github.io/loan-origination-parity/)
+    names this merge and main run. The four reports and the Kanban board
+    returned HTTP 200, and the board matched the merged file.
+
+**Decision.** Close backlog Risk #5. The audits describe the registry on
+23 December. Removing the Cucumber override is kept as Potential Next Step 7
+in the [backlog](../backlog.md).
