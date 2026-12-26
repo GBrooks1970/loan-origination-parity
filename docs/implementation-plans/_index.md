@@ -1,7 +1,7 @@
 ---
-version: 14
+version: 15
 created: 2026-11-03T16:50Z
-updated: 2026-12-23T22:13Z
+updated: 2026-12-26T12:45Z
 project: loan-origination-parity
 type: implementation-plan-index
 language: en-GB
@@ -11,6 +11,7 @@ language: en-GB
 
 | Item | Plan | Status |
 |---|---|---|
+| LOAN-MAINT-02 (Tranche 3) | [Tranche 3 remediation v1](2026-12-23_loan-maint-02-tranche-3-remediation.md) | Approved by the project owner on 2026-12-23 (`D1(a)`–`D5(a)`). Implementation in progress on `main@0bb66da` under umbrella plan XPS-01 v1; owner retains merge authority. |
 | LOAN-MAINT-02 | [Audit remediation v1](2026-12-23_loan-maint-02-audit-remediation.md) | Implemented. Approved by the project owner and verified on 2026-12-23 in [PR 35](https://github.com/GBrooks1970/loan-origination-parity/pull/35) (`4404e0b`). |
 | Portfolio P-13 | [Kanban boards v1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-23_p-13-stage-4-boards.md), a portfolio plan held in the support repository (step 1) | Approved by the project owner on 2026-12-23. Merge pending. |
 | Potential Next Step 5 | [Oracle fails on no scenarios v1](2026-12-14_ns5-oracle-empty-input.md) | Implemented. Approved by the project owner and verified on 2026-12-14 in [PR 32](https://github.com/GBrooks1970/loan-origination-parity/pull/32) (`1223877`). |
