@@ -1,6 +1,6 @@
 # Decision Register — Loan Origination Parity
 
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-26
 **Scope:** Phase 0 architectural decisions for the loan origination parity showcase
 **Template:** `templates/decision-record.template.md`
 
@@ -323,6 +323,21 @@ clears newly published audit findings within the agreed majors.
   - [PR 35](https://github.com/GBrooks1970/loan-origination-parity/pull/35) was merged on the owner's authorisation on 23 December 2026.
     Both audits returned zero findings on `4404e0b`. The [main run](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/51442962029)
     passed all eight jobs and published the verified parity reports.
+
+### Maintenance update · 26 December 2026
+
+[LOAN-MAINT-02 (Tranche 3)](implementation-plans/2026-12-23_loan-maint-02-tranche-3-remediation.md) completes the
+approved minor-line alignment (`D2(a)`) on top of `main@0bb66da` while preserving the agreed majors,
+Node `^22.22.3 || ^24.15.0` floor, `.nvmrc` `24.21.0`, `typescript@6.0.3`, `next@16.4.6`, `react@19.3.0`,
+`express@5.2.1`, `zod@4.6.7`, `playwright@1.63.0`, `@cucumber/cucumber@13.2.1`, and `portfolio-kanban-generator@1.2.1`:
+
+  - Angular framework packages and `@angular/compiler-cli` align from `22.2.7` to `22.3.4` alongside
+    `@angular/build` and `@angular/cli` `22.3.2` (`vite@8.3.8`, `parse5@8.1.1`).
+  - All five `@serenity-js/*` harness pins move from `3.49.3` to `3.50.0` (`axios@1.22.0`).
+  - Root `package.json` retains `"overrides": { "@cucumber/cucumber": { "semver": "7.8.6" } }` (removal trigger
+    tracked in `docs/dependency-audit-policy.md` and Potential Next Step 7).
+  - Both `npm audit --package-lock-only --omit=dev` and `npm audit --package-lock-only` return `0` findings
+    across all severities and `npm ls --all` exits `0`.
 
 ---
 
