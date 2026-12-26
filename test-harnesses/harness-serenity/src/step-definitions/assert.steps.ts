@@ -56,19 +56,15 @@ Then('no application has been created', () =>
     observer().attemptsTo(Ensure.that(TheApplications.count(), equals(0))),
 );
 
-Then('the audit trail records the rule results:', (table: DataTable) =>
-    observer().attemptsTo(
-        ...table.hashes().map((row) =>
-            Ensure.that(
-                Question.about(`the recorded result for ${row.rule}`, async (actor) => {
-                    const found = (await TheAuditTrail.ruleResults().answeredBy(actor)).find((r) => r.rule === row.rule);
-                    return found ? `${found.result} ${found.observed} ${found.threshold}` : 'not recorded';
-                }),
-                equals(`${row.result} ${row.observed} ${row.threshold}`),
-            ),
+Then('the audit trail records the rule results:', (table: DataTable) => {
+    const rows = table.hashes();
+    return observer().attemptsTo(
+        Ensure.that(
+            TheAuditTrail.ruleResultsFor(rows.map((row) => row.rule!)),
+            equals(rows.map((row) => `${row.rule}: ${row.result} ${row.observed} ${row.threshold}`)),
         ),
-    ),
-);
+    );
+});
 
 const eventSummaries = () =>
     Question.about('the audit trail events', async (actor) =>

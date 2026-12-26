@@ -20,7 +20,7 @@ import { londonTime, reasonText } from '../format';
             </thead>
             <tbody>
                 @for (e of events(); track e.sequence) {
-                    <tr data-testid="audit-event" [attr.data-type]="e.type" [attr.data-actor]="e.actor" [attr.data-payload]="json(e.payload)">
+                    <tr data-testid="audit-event" [attr.data-sequence]="e.sequence" [attr.data-at]="e.at" [attr.data-type]="e.type" [attr.data-actor]="e.actor" [attr.data-payload]="json(e.payload)">
                         <td>{{ e.sequence }}</td>
                         <td>{{ time(e.at) }}</td>
                         <td>{{ e.type }}</td>

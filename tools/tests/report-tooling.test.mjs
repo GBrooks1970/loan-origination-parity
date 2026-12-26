@@ -1,7 +1,7 @@
 // Unit and integration tests for portable parity and report tooling (Risk #3).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -18,6 +18,8 @@ import {
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const realReportsDir = join(root, 'test-harnesses/harness-serenity/reports');
+const realHarnessSrcDir = join(root, 'test-harnesses/harness-serenity/src');
+const parityFixturesDir = join(root, 'tools/tests/fixtures/parity');
 
 describe('report-paths.mjs — URL conversion & safe subpath guards', () => {
     it('fileURLToPath decodes spaces and avoids Windows doubled-drive paths unlike URL.pathname', () => {
@@ -202,48 +204,90 @@ describe('report-paths.mjs — negative-check tamper selection on NDJSON streams
     });
 });
 
-describe('Consumer integration — check-parity.mjs with clean, tampered, and missing reports', () => {
+describe('Consumer integration — check-parity.mjs with committed fixtures and negative controls (0 skips)', () => {
     const surfaces = ['core', 'api', 'angular', 'nextjs'];
-    const hasRealReports = surfaces.every((s) => existsSync(join(realReportsDir, `${s}.ndjson`)));
 
-    it('passes on clean four-surface reports and fails with DIFFERS when one domain-rules step is tampered', { skip: !hasRealReports }, () => {
-        const tempDir = mkdtempSync(join(tmpdir(), 'lop parity check '));
-        try {
-            for (const s of surfaces) {
-                copyFileSync(join(realReportsDir, `${s}.ndjson`), join(tempDir, `${s}.ndjson`));
-            }
-
-            // 1. Clean copy must exit 0 with PARITY PASS
-            const cleanRun = spawnSync(process.execPath, [join(root, 'tools/check-parity.mjs')], {
+    function withTempParityEnv(fn) {
+        const tempRoot = mkdtempSync(join(tmpdir(), 'lop parity check '));
+        const reportsDir = join(tempRoot, 'reports');
+        const featuresDir = join(tempRoot, 'features-shared');
+        cpSync(join(parityFixturesDir, 'ndjson'), reportsDir, { recursive: true });
+        cpSync(join(parityFixturesDir, 'features-shared'), featuresDir, { recursive: true });
+        const runGate = (extraEnv = {}) =>
+            spawnSync(process.execPath, [join(root, 'tools/check-parity.mjs')], {
                 cwd: root,
                 encoding: 'utf8',
-                env: { ...process.env, PARITY_REPORTS_DIR: tempDir },
+                env: {
+                    ...process.env,
+                    PARITY_REPORTS_DIR: reportsDir,
+                    PARITY_FEATURES_DIR: featuresDir,
+                    ...extraEnv,
+                },
             });
+        try {
+            fn({ tempRoot, reportsDir, featuresDir, runGate });
+        } finally {
+            assertSafeSubpath(tmpdir(), tempRoot);
+            rmSync(tempRoot, { recursive: true, force: true });
+        }
+    }
+
+    it('passes on clean four-surface synthetic fixtures and fails with DIFFERS when one domain-rules step is tampered', () => {
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            const cleanRun = runGate();
             assert.equal(cleanRun.status, 0, `Expected clean parity gate to exit 0, got:\n${cleanRun.stdout}\n${cleanRun.stderr}`);
             assert.match(cleanRun.stdout, /PARITY PASS/);
 
-            // 2. Tamper one domain-rules step in nextjs.ndjson (even if URIs use backslashes or forward slashes)
-            const nextjsPath = join(tempDir, 'nextjs.ndjson');
+            const nextjsPath = join(reportsDir, 'nextjs.ndjson');
             const { content: tamperedContent, planted } = tamperFirstFolderPickleInNdjson(
                 readFileSync(nextjsPath, 'utf8'),
                 'domain-rules',
             );
-            assert.ok(planted, 'Expected at least one domain-rules scenario in nextjs.ndjson');
+            assert.ok(planted, 'Expected at least one domain-rules scenario in synthetic nextjs.ndjson');
             writeFileSync(nextjsPath, tamperedContent);
 
-            const tamperedRun = spawnSync(process.execPath, [join(root, 'tools/check-parity.mjs')], {
-                cwd: root,
-                encoding: 'utf8',
-                env: { ...process.env, PARITY_REPORTS_DIR: tempDir },
-            });
+            const tamperedRun = runGate();
             assert.equal(tamperedRun.status, 1, 'Expected tampered parity gate to exit 1');
             const combined = `${tamperedRun.stdout}\n${tamperedRun.stderr}`;
             assert.match(combined, /DIFFERS from core/);
             assert.match(combined, /PARITY FAIL/);
             assert.match(combined, /\(tampered\)/);
-        } finally {
-            assertSafeSubpath(tmpdir(), tempDir);
-            rmSync(tempDir, { recursive: true, force: true });
+        });
+
+        // When real four-surface reports exist locally, also verify clean and tampered parity against them.
+        const hasRealReports = surfaces.every((s) => existsSync(join(realReportsDir, `${s}.ndjson`)));
+        if (hasRealReports) {
+            const tempDir = mkdtempSync(join(tmpdir(), 'lop parity real '));
+            try {
+                for (const s of surfaces) {
+                    copyFileSync(join(realReportsDir, `${s}.ndjson`), join(tempDir, `${s}.ndjson`));
+                }
+                const cleanReal = spawnSync(process.execPath, [join(root, 'tools/check-parity.mjs')], {
+                    cwd: root,
+                    encoding: 'utf8',
+                    env: { ...process.env, PARITY_REPORTS_DIR: tempDir },
+                });
+                assert.equal(cleanReal.status, 0, `Expected real parity gate to exit 0, got:\n${cleanReal.stdout}\n${cleanReal.stderr}`);
+                assert.match(cleanReal.stdout, /PARITY PASS/);
+
+                const nextjsPath = join(tempDir, 'nextjs.ndjson');
+                const { content: tamperedContent, planted } = tamperFirstFolderPickleInNdjson(
+                    readFileSync(nextjsPath, 'utf8'),
+                    'domain-rules',
+                );
+                assert.ok(planted);
+                writeFileSync(nextjsPath, tamperedContent);
+                const tamperedReal = spawnSync(process.execPath, [join(root, 'tools/check-parity.mjs')], {
+                    cwd: root,
+                    encoding: 'utf8',
+                    env: { ...process.env, PARITY_REPORTS_DIR: tempDir },
+                });
+                assert.equal(tamperedReal.status, 1);
+                assert.match(`${tamperedReal.stdout}\n${tamperedReal.stderr}`, /DIFFERS from core/);
+            } finally {
+                assertSafeSubpath(tmpdir(), tempDir);
+                rmSync(tempDir, { recursive: true, force: true });
+            }
         }
     });
 
@@ -262,6 +306,103 @@ describe('Consumer integration — check-parity.mjs with clean, tampered, and mi
             assertSafeSubpath(tmpdir(), emptyDir);
             rmSync(emptyDir, { recursive: true, force: true });
         }
+    });
+
+    it('fails closed on zero-byte / empty NDJSON report files', () => {
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            writeFileSync(join(reportsDir, 'api.ndjson'), '');
+            const run = runGate();
+            assert.equal(run.status, 1);
+            assert.match(run.stderr, /PARITY FAIL/);
+            assert.match(run.stderr, /api\.ndjson is empty/);
+        });
+    });
+
+    it('fails closed with a structured error on malformed NDJSON lines', () => {
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            const angularPath = join(reportsDir, 'angular.ndjson');
+            writeFileSync(angularPath, `${readFileSync(angularPath, 'utf8')}\n{not valid json\n`);
+            const run = runGate();
+            assert.equal(run.status, 1);
+            assert.match(run.stderr, /PARITY FAIL/);
+            assert.match(run.stderr, /angular\.ndjson line \d+: malformed JSON/);
+        });
+    });
+
+    it('fails closed on zero-step or unfinished testCaseStarted records', () => {
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            const corePath = join(reportsDir, 'core.ndjson');
+            const withoutSteps = readFileSync(corePath, 'utf8')
+                .split('\n')
+                .filter((line) => !line.includes('"testStepFinished"'))
+                .join('\n');
+            writeFileSync(corePath, withoutSteps);
+            const zeroStepRun = runGate();
+            assert.equal(zeroStepRun.status, 1);
+            assert.match(zeroStepRun.stderr, /PARITY FAIL/);
+            assert.match(zeroStepRun.stderr, /zero finished steps/);
+        });
+
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            const apiPath = join(reportsDir, 'api.ndjson');
+            const truncated = readFileSync(apiPath, 'utf8')
+                .split('\n')
+                .filter((line) => !line.includes('"testCaseFinished"'))
+                .join('\n');
+            writeFileSync(apiPath, truncated);
+            const unfinishedRun = runGate();
+            assert.equal(unfinishedRun.status, 1);
+            assert.match(unfinishedRun.stderr, /PARITY FAIL/);
+            assert.match(unfinishedRun.stderr, /missing testCaseFinished/);
+        });
+    });
+
+    it('fails closed on scenario count mismatches and zero-scenario feature folders', () => {
+        withTempParityEnv(({ reportsDir, runGate }) => {
+            const nextjsPath = join(reportsDir, 'nextjs.ndjson');
+            const withoutUi = readFileSync(nextjsPath, 'utf8')
+                .split('\n')
+                .filter((line) => !line.includes('tcs-ui-1'))
+                .join('\n');
+            writeFileSync(nextjsPath, withoutUi);
+            const mismatchRun = runGate();
+            assert.equal(mismatchRun.status, 1);
+            assert.match(mismatchRun.stderr, /PARITY FAIL/);
+            assert.match(mismatchRun.stderr, /ui-only on nextjs: 0\/0 passed, Gherkin has 1/);
+        });
+
+        withTempParityEnv(({ featuresDir, runGate }) => {
+            const domainDir = join(featuresDir, 'domain-rules');
+            rmSync(join(domainDir, 'sample-rule.feature'));
+            const zeroFolderRun = runGate();
+            assert.equal(zeroFolderRun.status, 1);
+            assert.match(zeroFolderRun.stderr, /PARITY FAIL/);
+            assert.match(zeroFolderRun.stderr, /domain-rules: zero expanded scenarios/);
+        });
+    });
+
+    it('fails closed when surface branching leaks into screenplay tasks or questions', () => {
+        withTempParityEnv(({ tempRoot, runGate }) => {
+            const harnessCopy = join(tempRoot, 'harness-src');
+            cpSync(realHarnessSrcDir, harnessCopy, { recursive: true });
+            const taskFile = join(harnessCopy, 'screenplay', 'tasks', 'Submit.ts');
+            writeFileSync(taskFile, `${readFileSync(taskFile, 'utf8')}\n// leaked BrowseTheWorkbench check\n`);
+            const taskRun = runGate({ PARITY_HARNESS_SRC_DIR: harnessCopy });
+            assert.equal(taskRun.status, 1);
+            assert.match(taskRun.stderr, /PARITY FAIL/);
+            assert.match(taskRun.stderr, /screenplay\/tasks\/Submit\.ts/);
+        });
+
+        withTempParityEnv(({ tempRoot, runGate }) => {
+            const harnessCopy = join(tempRoot, 'harness-src');
+            cpSync(realHarnessSrcDir, harnessCopy, { recursive: true });
+            const questionFile = join(harnessCopy, 'screenplay', 'questions', 'TheApplication.ts');
+            writeFileSync(questionFile, `${readFileSync(questionFile, 'utf8')}\n// leaked Angular branch\n`);
+            const questionRun = runGate({ PARITY_HARNESS_SRC_DIR: harnessCopy });
+            assert.equal(questionRun.status, 1);
+            assert.match(questionRun.stderr, /PARITY FAIL/);
+            assert.match(questionRun.stderr, /screenplay\/questions\/TheApplication\.ts/);
+        });
     });
 });
 

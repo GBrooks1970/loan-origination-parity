@@ -14,9 +14,10 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run build:core && npm run typecheck --workspaces --if-present",
-    "test:tools": "node --test tools/tests/report-tooling.test.mjs",
+    "test:tools": "node --test tools/tests/report-tooling.test.mjs tools/tests/runner-portability.test.mjs tools/tests/dependency-audit.test.mjs",
+    "audit:ci": "node tools/check-dependency-audit.mjs --strict-all",
     "test:unit": "npm run build:core && npm run test:unit --workspaces --if-present && npm run test:tools",
-    "check:oracle": "python3 -m unittest discover -s tools/tests -p \"test_*.py\" && python3 tools/check-expected-values.py",
+    "check:oracle": "node tools/run-oracle.mjs",
     "test:core": "npm run build:core && npm run test:core -w @lop/harness-serenity",
     "test:api": "node tools/run-api-suite.mjs",
     "check:parity": "node tools/check-parity.mjs",

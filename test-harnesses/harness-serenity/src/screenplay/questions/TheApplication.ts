@@ -1,11 +1,12 @@
 import { Question } from '@serenity-js/core';
-import type { Application, AuditEvent, DeclineNotice, RuleResult } from '@lop/domain-core';
+import type { AuditEvent, DeclineNotice, RuleResult } from '@lop/domain-core';
 
 import { OperateTheWorkbench } from '../abilities/OperateTheWorkbench.js';
+import type { ObservedApplication } from '../backend.js';
 import { scenario } from '../ScenarioState.js';
 
-/** Every read is fresh, so lazy expiry and state changes by other actors are always visible. */
-const current = (actor: Parameters<typeof OperateTheWorkbench.as>[0]): Promise<Application> =>
+/** Every read is fresh after any mutation, so lazy expiry and state changes by other actors are always visible. */
+const current = (actor: Parameters<typeof OperateTheWorkbench.as>[0]): Promise<ObservedApplication> =>
     OperateTheWorkbench.as(actor).application(scenario().requireApplicationId());
 
 export const TheApplication = {
@@ -45,6 +46,16 @@ export const TheAuditTrail = {
                 .filter((e) => e.type === 'RULE_EVALUATED')
                 .map((e) => e.payload as unknown as RuleResult),
         ),
+    ruleResultsFor: (rules: string[]) =>
+        Question.about('the recorded rule results', async (actor): Promise<string[]> => {
+            const results = (await events(actor))
+                .filter((e) => e.type === 'RULE_EVALUATED')
+                .map((e) => e.payload as unknown as RuleResult);
+            return rules.map((rule) => {
+                const found = results.find((r) => r.rule === rule);
+                return found ? `${rule}: ${found.result} ${found.observed} ${found.threshold}` : `${rule}: not recorded`;
+            });
+        }),
     events: () => Question.about('the audit trail', (actor) => events(actor)),
 };
 

@@ -1,5 +1,11 @@
 import type { Application, AuditEvent, DeclineNotice, NewApplication, Role } from '@lop/domain-core';
 
+/** Surface-portable application projection (omits unrendered fields; Application satisfies it structurally). */
+export type ObservedApplication = Omit<Application, 'applicant' | 'decidedAt'>;
+
+/** Minimal application identifier returned by queue listings and command outcomes. */
+export type ApplicationSummary = Pick<Application, 'id'>;
+
 /**
  * What a surface must provide. The domain-core surface calls the engine in-process;
  * the API surface calls the Node service over HTTP. Tasks and questions depend only on this.
@@ -7,13 +13,13 @@ import type { Application, AuditEvent, DeclineNotice, NewApplication, Role } fro
  */
 export interface WorkbenchBackend {
     readonly surface: string;
-    submit(user: string | undefined, input: NewApplication): Promise<Application>;
-    approve(user: string | undefined, id: string): Promise<Application>;
-    decline(user: string | undefined, id: string, reason: string): Promise<Application>;
-    withdraw(user: string | undefined, id: string): Promise<Application>;
-    requestHumanReview(user: string | undefined, id: string): Promise<Application>;
-    get(user: string | undefined, id: string): Promise<Application>;
-    list(user: string | undefined): Promise<Application[]>;
+    submit(user: string | undefined, input: NewApplication): Promise<ApplicationSummary>;
+    approve(user: string | undefined, id: string): Promise<ApplicationSummary>;
+    decline(user: string | undefined, id: string, reason: string): Promise<ApplicationSummary>;
+    withdraw(user: string | undefined, id: string): Promise<ApplicationSummary>;
+    requestHumanReview(user: string | undefined, id: string): Promise<ApplicationSummary>;
+    get(user: string | undefined, id: string): Promise<ObservedApplication>;
+    list(user: string | undefined): Promise<ApplicationSummary[]>;
     auditTrail(user: string | undefined, id: string): Promise<AuditEvent[]>;
     declineNotice(user: string | undefined, id: string): Promise<DeclineNotice>;
 }

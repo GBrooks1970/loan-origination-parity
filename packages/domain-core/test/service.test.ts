@@ -94,6 +94,24 @@ describe('LoanOriginationService', () => {
             refused(() => service.approve(undefined, app.id), 'UNAUTHENTICATED');
             assert.equal(ports.audit.all().length, before);
         });
+
+        it('supports pre-validation authorisation checks without duplicating audit events', () => {
+            refused(() => service.authorizeRead(undefined), 'UNAUTHENTICATED');
+            assert.doesNotThrow(() => service.authorizeRead('Aled'));
+
+            const beforeSubmit = ports.audit.all().length;
+            refused(() => service.authorizeSubmit('Aled'), 'ROLE_NOT_PERMITTED');
+            assert.equal(ports.audit.all().length, beforeSubmit + 1);
+            assert.doesNotThrow(() => service.authorizeSubmit('Olivia'));
+            assert.equal(ports.audit.all().length, beforeSubmit + 1);
+
+            const app = service.submit('Olivia', standard());
+            const beforeDecline = ports.audit.all().length;
+            refused(() => service.authorizeDecline('Aled', app.id), 'ROLE_NOT_PERMITTED');
+            assert.equal(ports.audit.all().length, beforeDecline + 1);
+            assert.doesNotThrow(() => service.authorizeDecline('Liam', app.id));
+            assert.equal(ports.audit.all().length, beforeDecline + 1);
+        });
     });
 
     describe('submission', () => {
@@ -117,6 +135,22 @@ describe('LoanOriginationService', () => {
         it('allocates sequential IDs', () => {
             assert.equal(service.submit('Olivia', standard()).id, 'APP-000001');
             assert.equal(service.submit('Olivia', standard()).id, 'APP-000002');
+        });
+
+        it('normalises applicant and loan money strings to two decimal places (DR-008)', () => {
+            const input = standard({ amount: '5000', monthlyRepayment: '120.5' });
+            input.applicant = {
+                ...input.applicant,
+                netMonthlyIncome: '3000',
+                monthlyCreditCommitments: '450.5',
+                essentialMonthlyExpenditure: '1200',
+            };
+            const app = service.submit('Olivia', input);
+            assert.equal(app.applicant.netMonthlyIncome, '3000.00');
+            assert.equal(app.applicant.monthlyCreditCommitments, '450.50');
+            assert.equal(app.applicant.essentialMonthlyExpenditure, '1200.00');
+            assert.equal(app.amount, '5000.00');
+            assert.equal(app.monthlyRepayment, '120.50');
         });
 
         it('writes submission, four rule results and a status change', () => {

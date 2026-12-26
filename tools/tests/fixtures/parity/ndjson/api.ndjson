@@ -1,0 +1,16 @@
+{"testRunStarted":{"timestamp":{"seconds":1760000000,"nanos":0}}}
+{"pickle":{"id":"p-dr-1","uri":"../../features-shared/domain-rules/sample-rule.feature","name":"Sample domain rule passes","steps":[{"id":"s-1","type":"Context","text":"a sample applicant"},{"id":"s-2","type":"Action","text":"the sample application is evaluated"},{"id":"s-3","type":"Outcome","text":"the sample recommendation is \"ACCEPT\""}]}}
+{"pickle":{"id":"p-wf-1","uri":"../../features-shared/workflows/sample-workflow.feature","name":"Sample workflow passes","steps":[{"id":"s-4","type":"Context","text":"a sample open application"},{"id":"s-5","type":"Action","text":"a reviewer approves the sample application"},{"id":"s-6","type":"Outcome","text":"the sample status is \"APPROVED\""}]}}
+{"testCase":{"id":"tc-dr-1","pickleId":"p-dr-1","testSteps":[{"id":"ts-1","pickleStepId":"s-1"},{"id":"ts-2","pickleStepId":"s-2"},{"id":"ts-3","pickleStepId":"s-3"}]}}
+{"testCase":{"id":"tc-wf-1","pickleId":"p-wf-1","testSteps":[{"id":"ts-4","pickleStepId":"s-4"},{"id":"ts-5","pickleStepId":"s-5"},{"id":"ts-6","pickleStepId":"s-6"}]}}
+{"testCaseStarted":{"id":"tcs-dr-1","testCaseId":"tc-dr-1","timestamp":{"seconds":1760000001,"nanos":0}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-1","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-2","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-3","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testCaseFinished":{"testCaseStartedId":"tcs-dr-1","timestamp":{"seconds":1760000002,"nanos":0}}}
+{"testCaseStarted":{"id":"tcs-wf-1","testCaseId":"tc-wf-1","timestamp":{"seconds":1760000002,"nanos":0}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-wf-1","testStepId":"ts-4","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-wf-1","testStepId":"ts-5","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-wf-1","testStepId":"ts-6","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testCaseFinished":{"testCaseStartedId":"tcs-wf-1","timestamp":{"seconds":1760000003,"nanos":0}}}
+{"testRunFinished":{"timestamp":{"seconds":1760000004,"nanos":0},"success":true}}

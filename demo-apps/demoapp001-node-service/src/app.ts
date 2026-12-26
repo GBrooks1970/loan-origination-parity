@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
 import { z } from 'zod';
 import { DomainError, ROLES, httpStatusFor, type Status } from '@lop/domain-core';
@@ -19,7 +20,7 @@ const NewApplicationBody = z.object({
     termMonths: z.number().int(),
     monthlyRepayment: z.string(),
 });
-const DeclineBody = z.object({ reason: z.string() });
+const DeclineBody = z.object({ reason: z.string().max(500) });
 const SessionBody = z.object({ username: z.string().min(1) });
 const StaffBody = z.array(z.object({ username: z.string().min(1), role: z.enum(ROLES) }));
 const ClockBody = z.object({ now: z.iso.datetime({ offset: true }) });
@@ -90,6 +91,7 @@ export function createApp(config: ServiceConfig) {
 
     api.get('/applications', (req, res) => {
         const { namespace, user } = context(req);
+        namespace.service.authorizeRead(user);
         const status = req.query.status;
         if (status !== undefined && !STATUSES.includes(status as Status)) {
             throw new BadRequest(`Unknown status ${String(status)}`);
@@ -99,6 +101,7 @@ export function createApp(config: ServiceConfig) {
 
     api.post('/applications', (req, res) => {
         const { namespace, user } = context(req);
+        namespace.service.authorizeSubmit(user);
         res.status(201).json(namespace.service.submit(user, parse(NewApplicationBody, req.body)));
     });
 
@@ -114,6 +117,7 @@ export function createApp(config: ServiceConfig) {
 
     api.post('/applications/:id/decline', (req, res) => {
         const { namespace, user } = context(req);
+        namespace.service.authorizeDecline(user, req.params.id);
         res.json(namespace.service.decline(user, req.params.id, parse(DeclineBody, req.body).reason));
     });
 
@@ -177,7 +181,7 @@ function testControl(
 ): Router {
     const router = express.Router();
     router.use((req, res, next) => {
-        if (req.header('X-Test-Control-Token') !== token) {
+        if (!matchesToken(req.header('X-Test-Control-Token'), token)) {
             return problem(res, 401, 'UNAUTHENTICATED', 'Missing or wrong X-Test-Control-Token');
         }
         next();
@@ -204,6 +208,13 @@ function testControl(
         res.status(204).end();
     });
     return router;
+}
+
+function matchesToken(given: string | undefined, expected: string): boolean {
+    if (given === undefined) return false;
+    const givenBuf = Buffer.from(given, 'utf8');
+    const expectedBuf = Buffer.from(expected, 'utf8');
+    return givenBuf.length === expectedBuf.length && timingSafeEqual(givenBuf, expectedBuf);
 }
 
 function problem(res: Response, status: number, code: string, detail: string) {

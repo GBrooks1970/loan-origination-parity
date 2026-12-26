@@ -1,0 +1,61 @@
+name: Dependency audit
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC (XPS-01 Decision D6)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-audit.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'demo-apps/*/package.json'
+      - 'packages/*/package.json'
+      - 'test-harnesses/*/package.json'
+      - 'docs/dependency-audit-policy.md'
+      - 'tools/check-dependency-audit.mjs'
+      - 'tools/tests/dependency-audit.test.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Lockfile dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run dependency audit evaluator tests
+        run: node --test tools/tests/dependency-audit.test.mjs
+
+      - name: Evaluate lockfile dependency audits
+        run: node tools/check-dependency-audit.mjs --strict-all --out target/audit
+
+      - name: Publish audit summary
+        if: always()
+        run: |
+          if [ -f target/audit/audit-summary.md ]; then
+            cat target/audit/audit-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: dependency-audit-evidence
+          path: target/audit/
+          retention-days: 7
+          if-no-files-found: error

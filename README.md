@@ -85,35 +85,44 @@ Medians of the 10 runs (range in brackets). Suite and scenario times come from t
 | Parity gate (four surfaces, per folder: counts and step text) | PASS |
 | Per-scenario set-up, API / Angular / Next.js | p50 6.41 / 5.76 / 6.09 ms, p95 9.66 / 10.56 / 10.40 ms (target under 200 ms) |
 
+Current verification suite additions (reconciled 26 December 2026 under `LOAN-MAINT-02` Tranche 3): `domain-core` runs **25** unit tests, `demoapp001-node-service` runs **7** contract tests against closed OpenAPI 3.1 schemas, `npm run test:tools` runs **30** tooling tests with **0 skips** (`report-tooling.test.mjs`, `runner-portability.test.mjs`, `dependency-audit.test.mjs`), `npm run check:oracle` runs **6** oracle negative-control tests plus **99** expected values across **40** scenarios, and `npm run audit:ci` enforces `0/0/0/0` production and full lockfile dependency audits.
+
 ## Run it
 
-Requires Node.js 24 LTS (see `.nvmrc`; Node 22.22.3+ also works: Angular CLI 22.2 needs it) and Python 3 for the oracle (on Windows, ensure `tzdata` is installed alongside `gherkin-official`, and run `python tools/check-expected-values.py` if the `python3` alias is not enabled).
+Requires Node.js 24 LTS (see `.nvmrc`; Node 22.22.3+ also works: Angular CLI 22.3 needs it) and Python 3 for the oracle (`npm run check:oracle` automatically resolves `python3` or `python` on Windows and Linux, or honours an explicit `PYTHON` override; on Windows install `tzdata` alongside `gherkin-official`).
 
 ```
 npm ci
 pip install gherkin-official==42.0.1 tzdata
 npx playwright install chromium        # or set PLAYWRIGHT_CHROMIUM_EXECUTABLE to an existing Chromium
+npm run audit:ci
 npm run verify
 ```
 
-`verify` runs typecheck, unit, contract and tooling tests (`npm run test:tools`), the oracle, all four surfaces and the parity gate. Individual steps:
+`verify` runs typecheck, unit, contract and tooling tests (`npm run test:tools`, 0 skips), the oracle (`npm run check:oracle`), all four surfaces and the parity gate. Suite runners use shell-free `tools/spawn-utils.mjs` (zero `DEP0190` warnings on Windows). Individual steps:
+- `npm run audit:ci`: fail-closed lockfile audit against [`docs/dependency-audit-policy.md`](docs/dependency-audit-policy.md) (`0/0/0/0` prod and full lockfile).
+- `npm run lint:kanban`: verifies `loan-origination-parity_implementation-kanban_v1.html` matches `docs/backlog.md`.
 - `npm run test:core`
 - `npm run test:api`: starts the Node service in test mode for the run.
 - `npm run test:angular`: builds the SPA with the test configuration and starts the Node service and the SPA's same-origin server. Cucumber arguments go after `--`, e.g. `node tools/run-ui-suite.mjs angular -- --name "Decline notice"`.
 - `npm run test:nextjs`: builds the Next.js app (production build) and starts it with `LOP_TEST_MODE=1` next to the Node service. Same `--` pass-through: `node tools/run-ui-suite.mjs nextjs -- --name "ratio of"`.
-- `npm run check:parity`: per folder, every targeted surface must pass every scenario, and the passed scenarios must be identical across surfaces (feature file, name, step text and step arguments). It also rejects step definitions that mention a surface.
+- `npm run check:parity`: per folder, every targeted surface must pass every scenario, and the passed scenarios must be identical across surfaces (feature file, name, step text and step arguments). Fails closed on empty/malformed NDJSON, zero-step or unfinished test cases, zero-scenario folders, and surface branching across `step-definitions/`, `screenplay/tasks/`, `screenplay/questions/`, and `ScenarioState.ts`.
 - `npm run report:timings`: measured suite, scenario and set-up timings per surface, from the run's own reports.
 - `npm run report:html`: one Serenity BDD HTML report per surface that has run, plus the parity evidence page as the index, in `test-harnesses/harness-serenity/target/site/report/`. The page is generated from the run's own reports (`tools/evidence-page/`). Building it also runs the parity gate on a copy of the reports with one planted step-text change, and stops if the gate does not fail. It needs Java 17 or later; the Serenity BDD CLI jar comes with `npm ci`.
 
 ## CI
 
+All Actions in both workflows are pinned to verified 40-character Node 24 commit SHAs with `contents: read` least-privilege defaults.
+
 `.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and by hand (`workflow_dispatch`):
 
-1. **Static:** the Kanban board check (`npm run lint:kanban`), typecheck, unit and contract tests, the oracle.
+1. **Static:** the Kanban board check (`npm run lint:kanban`), typecheck, unit, contract and tooling tests (`0` skips), and the oracle (`6` negative controls + `99` expected values).
 2. **Surface (core / api / angular / nextjs):** the four surfaces in parallel, each uploading its Cucumber messages and Serenity/JS JSON.
 3. **Parity gate and measured timings:** after all of the above, collects the four reports, runs the gate and writes the timings table to the job summary.
 4. **Serenity BDD HTML reports:** builds the per-surface reports and index page on every run, then adds the Kanban board at `/kanban/`.
 5. **Publish reports to GitHub Pages:** on `main` only, and only when the parity gate and the report build both passed.
+
+`.github/workflows/dependency-audit.yml` runs every Monday at `06:00 UTC`, on `workflow_dispatch`, and on pull requests touching manifests, the lockfile, or audit tooling: it runs `tools/tests/dependency-audit.test.mjs`, evaluates lockfile-only production and full audits against [`docs/dependency-audit-policy.md`](docs/dependency-audit-policy.md) (`--strict-all`), writes a job summary, and uploads evidence to `target/audit/`.
 
 ## Layout
 
@@ -121,6 +130,7 @@ npm run verify
 | :--- | :--- |
 | [`docs/.design/loan-origination-platform-specification.md`](docs/.design/loan-origination-platform-specification.md) | The platform specification (v1.5) |
 | [`docs/decision-register.md`](docs/decision-register.md) | DR-001 – DR-018 Accepted; DR-009 records resolved versions |
+| [`docs/dependency-audit-policy.md`](docs/dependency-audit-policy.md) | Fail-closed npm lockfile audit policy, exception schema, and override removal trigger |
 | [`docs/.architecture/openapi.yaml`](docs/.architecture/openapi.yaml) | OpenAPI 3.1 contract (1.3.0) |
 | [`features-shared/`](features-shared/) | 19 feature files: `domain-rules/` (33), `workflows/` (52), `ui-only/` (21) |
 | [`test-harnesses/harness-serenity/`](test-harnesses/harness-serenity/) | Screenplay harness: `CallDomainCore`, `CallLoanApi` and `BrowseTheWorkbench` implement one abstract `OperateTheWorkbench` ability; `UseTheScreens` adds UI-only interactions |

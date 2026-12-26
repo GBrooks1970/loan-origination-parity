@@ -7,7 +7,9 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const reports = fileURLToPath(new URL('../test-harnesses/harness-serenity/reports/', import.meta.url));
+const reports =
+    process.env.TIMINGS_REPORTS_DIR ??
+    fileURLToPath(new URL('../test-harnesses/harness-serenity/reports/', import.meta.url));
 const SURFACES = ['core', 'api', 'angular', 'nextjs'];
 
 const millis = (t) => t.seconds * 1000 + t.nanos / 1e6;
@@ -26,18 +28,23 @@ function measure(surface) {
         if (m.testRunStarted) runStarted = millis(m.testRunStarted.timestamp);
         if (m.testRunFinished) runFinished = millis(m.testRunFinished.timestamp);
         if (m.testCaseStarted) started.set(m.testCaseStarted.id, millis(m.testCaseStarted.timestamp));
-        if (m.testCaseFinished) durations.push(millis(m.testCaseFinished.timestamp) - started.get(m.testCaseFinished.testCaseStartedId));
+        if (m.testCaseFinished) {
+            const begin = started.get(m.testCaseFinished.testCaseStartedId);
+            if (begin !== undefined) durations.push(millis(m.testCaseFinished.timestamp) - begin);
+        }
     }
     durations.sort((a, b) => a - b);
     const setupFile = join(reports, `setup-timings-${surface}.json`);
     const setup = existsSync(setupFile) ? JSON.parse(readFileSync(setupFile, 'utf8')) : undefined;
+    const hasSuiteBounds = typeof runStarted === 'number' && typeof runFinished === 'number';
+    const hasDurations = durations.length > 0;
     return {
         surface,
         scenarios: durations.length,
-        suiteSeconds: Number(((runFinished - runStarted) / 1000).toFixed(1)),
-        scenarioP50Ms: Math.round(quantile(durations, 0.5)),
-        scenarioP95Ms: Math.round(quantile(durations, 0.95)),
-        scenarioMaxMs: Math.round(durations.at(-1)),
+        suiteSeconds: hasSuiteBounds ? Number(((runFinished - runStarted) / 1000).toFixed(1)) : null,
+        scenarioP50Ms: hasDurations ? Math.round(quantile(durations, 0.5)) : null,
+        scenarioP95Ms: hasDurations ? Math.round(quantile(durations, 0.95)) : null,
+        scenarioMaxMs: hasDurations ? Math.round(durations.at(-1)) : null,
         setupP50Ms: setup?.p50Ms ?? null,
         setupP95Ms: setup?.p95Ms ?? null,
     };
@@ -50,7 +57,7 @@ const table = [
     '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...rows.map(
         (r) =>
-            `| ${r.surface} | ${r.scenarios} | ${r.suiteSeconds} s | ${r.scenarioP50Ms} ms | ${r.scenarioP95Ms} ms | ${r.scenarioMaxMs} ms | ${cell(r.setupP50Ms, ' ms')} | ${cell(r.setupP95Ms, ' ms')} |`,
+            `| ${r.surface} | ${r.scenarios} | ${cell(r.suiteSeconds, ' s')} | ${cell(r.scenarioP50Ms, ' ms')} | ${cell(r.scenarioP95Ms, ' ms')} | ${cell(r.scenarioMaxMs, ' ms')} | ${cell(r.setupP50Ms, ' ms')} | ${cell(r.setupP95Ms, ' ms')} |`,
     ),
 ].join('\n');
 
