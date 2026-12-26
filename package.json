@@ -31,7 +31,7 @@
     "kanban:sync": "generate-kanban --project loan-origination-parity --dialect risk-block"
   },
   "devDependencies": {
-    "portfolio-kanban-generator": "1.2.1"
+    "portfolio-kanban-generator": "1.4.0"
   },
   "overrides": {
     "@cucumber/cucumber": {
