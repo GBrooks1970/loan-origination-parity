@@ -1,0 +1,9 @@
+{"testRunStarted":{"timestamp":{"seconds":1760000000,"nanos":0}}}
+{"pickle":{"id":"p-dr-1","uri":"../../features-shared/domain-rules/sample-rule.feature","name":"Sample domain rule passes","steps":[{"id":"s-1","type":"Context","text":"a sample applicant"},{"id":"s-2","type":"Action","text":"the sample application is evaluated"},{"id":"s-3","type":"Outcome","text":"the sample recommendation is \"ACCEPT\""}]}}
+{"testCase":{"id":"tc-dr-1","pickleId":"p-dr-1","testSteps":[{"id":"ts-1","pickleStepId":"s-1"},{"id":"ts-2","pickleStepId":"s-2"},{"id":"ts-3","pickleStepId":"s-3"}]}}
+{"testCaseStarted":{"id":"tcs-dr-1","testCaseId":"tc-dr-1","timestamp":{"seconds":1760000001,"nanos":0}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-1","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-2","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testStepFinished":{"testCaseStartedId":"tcs-dr-1","testStepId":"ts-3","testStepResult":{"status":"PASSED","duration":{"seconds":0,"nanos":10000000}}}}
+{"testCaseFinished":{"testCaseStartedId":"tcs-dr-1","timestamp":{"seconds":1760000002,"nanos":0}}}
+{"testRunFinished":{"timestamp":{"seconds":1760000003,"nanos":0},"success":true}}
