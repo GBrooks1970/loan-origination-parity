@@ -308,8 +308,8 @@ Both UIs implement the **same underwriter workbench** for the same staff persona
 
 | Page | Route | Purpose |
 | :--- | :--- | :--- |
-| Sign in (test mode only) | `/sign-in` | Choose a seeded staff member (DR-012) |
-| Queue | `/applications` | List with status filter |
+| Sign in (test mode only) | `/sign-in` | Sign in with a seeded staff username (username text input; DR-012) |
+| Queue | `/applications` | Full namespace application queue (optional `?status=` filter on the REST API) |
 | New application | `/applications/new` | Key and submit |
 | Application detail | `/applications/:id` | Decision, rule results, actions |
 | Audit trail | `/applications/:id/audit` | Events table |
@@ -467,6 +467,10 @@ Every expected value in `features-shared/` was computed with [`../../tools/check
 ### Amendments in v1.5 (Phase 3, 28 September 2026)
 
 - §10.3: Server Actions post/redirect/get with the outcome in the redirect target (DR-017); forced commands replay forms captured in a donor namespace (DR-018); test mode on Next.js is a runtime switch. DR-014 – DR-016 accepted by the owner.
+
+### Amendment in v1.5.1 (26 December 2026, LOAN-MAINT-02 D4(a))
+
+- §10.2: Clarified the `/sign-in` and `/applications` UI table entries to match the delivered parity workbenches (username text input validated against the namespace staff directory; full namespace queue in the UI, retaining optional `?status=` filtering on the REST API).
 
 ### Amendments in v1.4 (Phase 2, 28 September 2026)
 

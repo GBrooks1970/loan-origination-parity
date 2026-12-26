@@ -409,7 +409,9 @@ Authorisation is in scope; authentication is not. `auth-separation*` already dem
 
 ### Decision
 
-In test mode, `POST /api/v1/session` issues a signed session for a username present in the namespace's staff directory. Both UIs offer a test-mode `/sign-in` page listing seeded staff. The session carries the username only; roles are resolved server-side from the directory on every request.
+In test mode, `POST /api/v1/session` issues a signed session for a username present in the namespace's staff directory. Both UIs offer a test-mode `/sign-in` page for signing in as a seeded staff member. The session carries the username only; roles are resolved server-side from the directory on every request.
+
+*Scope-alignment note (26 December 2026, LOAN-MAINT-02 Decision D4(a)): Both delivered UIs provide a username text input on `/sign-in` validated against the namespace's seeded staff directory rather than rendering a pre-populated staff picker.*
 
 ### Consequences
 
