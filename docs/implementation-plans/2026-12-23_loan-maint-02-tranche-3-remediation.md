@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-23T11:08Z
-updated: 2026-12-26T12:52Z
+updated: 2026-12-26T15:30Z
 project: loan-origination-parity
 type: implementation-plan
 item: LOAN-MAINT-02
-status: approved
+status: implemented
 approved: "2026-12-23"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-26"
 language: en-GB
 ---
 
@@ -320,4 +320,4 @@ Umbrella decisions already settled on 2026-12-14 under `XPS-01 v1`: D1 (consolid
   - **Ordered commits:** `6ecb691` (Commit 1: approved plan + index), `370ff7c` (Commit 2: `D2(a)` Angular `22.3.4` + Serenity `3.50.0` + `DR-009`), `255cf4a` (Commit 3: WS3 API security + OpenAPI closure + Screenplay harness), `cfc03b2` (Commit 4: WS2 fail-closed parity gate + synthetic fixtures + WS4 shell-free Windows runners & oracle launcher), `3d1d91d` (Commit 5: WS1 audit policy, evaluator, weekly workflow & SHA-pinned CI Actions), followed by Commit 6 (WS5 docs, backlog v19, Kanban sync, implementation log, and walkthrough).
   - **Local verification (`v24.18.0`, npm `11.16.0`, Python `3.13.1` scratch venv):** `npm run audit:ci` PASS (`0/0/0/0` prod & full), `npm ls --all` exit `0`, `npm run lint:kanban` PASS (`kanban: in sync`), `npm run typecheck` PASS, `npm run test:unit` `62/62` PASS with `0` skips (`25` domain-core, `7` Node contract, `30` tools), `npm run check:oracle` `6/6` unittest + `99/40` PASS, full four-surface run `core` `33/33` (`2.7 s`), `api` `85/85` (`12.4 s`), `angular` `106/106` (`81.9 s`), `nextjs` `106/106` (`89.0 s`), `PARITY PASS`, `0` `[DEP0190]` warnings.
   - **Records:** [implementation log](../implementation-logs/2026-12-26_loan-maint-02-tranche-3-remediation.md), [walkthrough](../walkthroughs/2026-12-26_loan-maint-02-tranche-3-remediation.md).
-  - **Remaining:** Hosted PR `CI` (including `report:html` on Temurin 21) and `Dependency audit` verification, followed by separate explicit owner merge authority.
+  - **Post-merge verification (`2026-12-26`):** Merged on owner authority in [PR 37](https://github.com/GBrooks1970/loan-origination-parity/pull/37) at `main@8bfbfa4`. Exact-head `main` `CI` run [`51967286568`](https://github.com/GBrooks1970/loan-origination-parity/actions/runs/51967286568) passed all 8 jobs including GitHub Pages deployment; live parity evidence HTTP `200` (`105,051` B) and `/kanban/` HTTP `200` (`16,053` B) verified. Repository returns to resting with `0` open risks and `0/0` audit.
