@@ -1,7 +1,7 @@
 import { authenticate, checkCommand, checkRole } from './authorisation.js';
 import { declineNoticeFor } from './decline-notice.js';
 import { DomainError } from './errors.js';
-import { Dec, parseMoney } from './money.js';
+import { Dec, formatMoney, parseMoney } from './money.js';
 import type { Ports } from './ports.js';
 import { RULE_SET_VERSION, evaluate } from './rules.js';
 import { addDays } from './time.js';
@@ -36,6 +36,30 @@ type ApplicationCommand = Exclude<Command, 'submit' | 'read'>;
 export class LoanOriginationService {
     constructor(private readonly ports: Ports) {}
 
+    /** Spec §7.2 checks 1–2 before validating query filters on read endpoints. */
+    authorizeRead(actor: string | undefined): void {
+        this.readAs(actor);
+    }
+
+    /** Spec §4.3 / §7.2 checks 1–2 before parsing submission request bodies. */
+    authorizeSubmit(actor: string | undefined): void {
+        const staff = authenticate(this.staffFor(actor));
+        this.guard(staff, 'submit', null, () => checkRole(staff, 'submit'));
+    }
+
+    /** Spec §4.3 / §7.2 checks 0–7 before parsing manual-decline request bodies. */
+    authorizeDecline(actor: string | undefined, id: string): void {
+        const staff = authenticate(this.staffFor(actor));
+        const application = this.load(id);
+        const now = this.ports.clock.now();
+        const reviewWindowEnds = application.decidedAt
+            ? addDays(new Date(application.decidedAt), REVIEW_WINDOW_DAYS)
+            : null;
+        this.guard(staff, 'decline', application.id, () =>
+            checkCommand(staff, 'decline', application, now, reviewWindowEnds),
+        );
+    }
+
     submit(actor: string | undefined, input: NewApplication): Application {
         const staff = authenticate(this.staffFor(actor));
         this.guard(staff, 'submit', null, () => checkRole(staff, 'submit'));
@@ -59,7 +83,12 @@ export class LoanOriginationService {
 
         const application: Application = {
             id: this.ports.applications.nextId(),
-            applicant: structuredClone(input.applicant),
+            applicant: {
+                ...structuredClone(input.applicant),
+                netMonthlyIncome: formatMoney(parseMoney(input.applicant.netMonthlyIncome)),
+                monthlyCreditCommitments: formatMoney(parseMoney(input.applicant.monthlyCreditCommitments)),
+                essentialMonthlyExpenditure: formatMoney(parseMoney(input.applicant.essentialMonthlyExpenditure)),
+            },
             status,
             decisionType: declined ? 'AUTOMATED' : null,
             recommendation: evaluation.recommendation,
@@ -67,9 +96,9 @@ export class LoanOriginationService {
             debtServiceRatio: evaluation.debtServiceRatio,
             ruleResults: evaluation.ruleResults,
             declineReasons: evaluation.declineReasons,
-            amount: parseMoney(input.amount).toFixed(2),
+            amount: formatMoney(parseMoney(input.amount)),
             termMonths: input.termMonths,
-            monthlyRepayment: parseMoney(input.monthlyRepayment).toFixed(2),
+            monthlyRepayment: formatMoney(parseMoney(input.monthlyRepayment)),
             createdBy: staff.username,
             decidedBy: declined ? SYSTEM_ACTOR : null,
             submittedAt: now.toISOString(),

@@ -48,9 +48,12 @@ Before(async () => {
 After(async () => {
     const millis = session?.setupMillis();
     if (millis !== undefined) setupTimings.push(millis);
-    await session?.close();
-    session = undefined;
-    resetScenario();
+    try {
+        await session?.close();
+    } finally {
+        session = undefined;
+        resetScenario();
+    }
 });
 
 /** Records the measured per-scenario set-up cost (spec §11: target under 200 ms; nothing is claimed unmeasured). */

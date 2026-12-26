@@ -1,7 +1,7 @@
 import { Ability } from '@serenity-js/core';
-import type { Application, AuditEvent, DeclineNotice, NewApplication } from '@lop/domain-core';
+import type { AuditEvent, DeclineNotice, NewApplication } from '@lop/domain-core';
 
-import type { WorkbenchBackend } from '../backend.js';
+import type { ApplicationSummary, ObservedApplication, WorkbenchBackend } from '../backend.js';
 
 /**
  * Abstract ability: a member of staff (or an unauthenticated visitor) using the workbench.
@@ -32,31 +32,31 @@ export abstract class OperateTheWorkbench extends Ability {
         return new WorkbenchSession(this.force, this.username);
     }
 
-    submit(input: NewApplication): Promise<Application> {
+    submit(input: NewApplication): Promise<ApplicationSummary> {
         return this.backend.submit(this.username, input);
     }
 
-    approve(id: string): Promise<Application> {
+    approve(id: string): Promise<ApplicationSummary> {
         return this.backend.approve(this.username, id);
     }
 
-    decline(id: string, reason: string): Promise<Application> {
+    decline(id: string, reason: string): Promise<ApplicationSummary> {
         return this.backend.decline(this.username, id, reason);
     }
 
-    withdraw(id: string): Promise<Application> {
+    withdraw(id: string): Promise<ApplicationSummary> {
         return this.backend.withdraw(this.username, id);
     }
 
-    requestHumanReview(id: string): Promise<Application> {
+    requestHumanReview(id: string): Promise<ApplicationSummary> {
         return this.backend.requestHumanReview(this.username, id);
     }
 
-    application(id: string): Promise<Application> {
+    application(id: string): Promise<ObservedApplication> {
         return this.backend.get(this.username, id);
     }
 
-    applications(): Promise<Application[]> {
+    applications(): Promise<ApplicationSummary[]> {
         return this.backend.list(this.username);
     }
 

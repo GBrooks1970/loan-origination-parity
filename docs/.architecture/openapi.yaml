@@ -61,6 +61,7 @@ paths:
           headers:
             Set-Cookie:
               schema: { type: string }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
 
   /api/v1/me:
@@ -75,6 +76,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StaffMember' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
 
   /api/v1/me/actions:
@@ -89,6 +91,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StaffActions' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
 
   /api/v1/applications:
@@ -109,6 +112,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
     post:
       tags: [applications]
@@ -126,6 +130,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '422':
@@ -147,6 +152,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
@@ -159,6 +165,7 @@ paths:
       summary: Approve (spec §7.2 checks 1–7)
       responses:
         '200': { $ref: '#/components/responses/ApplicationResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -182,6 +189,7 @@ paths:
                 reason: { type: string, maxLength: 500 }
       responses:
         '200': { $ref: '#/components/responses/ApplicationResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -197,6 +205,7 @@ paths:
       summary: Withdraw (creator only)
       responses:
         '200': { $ref: '#/components/responses/ApplicationResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -211,6 +220,7 @@ paths:
       summary: Request human review of an automated decline (within 30 days)
       responses:
         '200': { $ref: '#/components/responses/ApplicationResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -229,6 +239,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApplicationActions' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
@@ -247,6 +258,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/AuditEvent' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
@@ -263,6 +275,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DeclineNotice' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409':
@@ -278,6 +291,8 @@ paths:
       parameters: [{ $ref: '#/components/parameters/NamespacePath' }]
       responses:
         '204': { description: Namespace emptied }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
 
   /__test__/namespaces/{ns}/staff:
     put:
@@ -298,6 +313,8 @@ paths:
                   role: { $ref: '#/components/schemas/Role' }
       responses:
         '204': { description: Directory replaced }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
 
   /__test__/namespaces/{ns}/clock:
     put:
@@ -315,6 +332,8 @@ paths:
                 now: { type: string, format: date-time, examples: ['2026-10-01T09:00:00Z'] }
       responses:
         '204': { description: Clock set; it does not advance on its own }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
 
   /__test__/namespaces/{ns}/bureau/{applicantRef}:
     put:
@@ -337,6 +356,8 @@ paths:
                 score: { type: integer, minimum: 0, maximum: 999 }
       responses:
         '204': { description: Fixture score set for the fixture credit reference agency }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
 
 components:
   securitySchemes:
@@ -441,6 +462,7 @@ components:
             reason: { $ref: '#/components/schemas/DenialCode' }
     ApplicationActions:
       type: object
+      additionalProperties: false
       required: [approve, decline, withdraw, requestHumanReview]
       properties:
         approve: { $ref: '#/components/schemas/ActionAvailability' }
@@ -449,11 +471,13 @@ components:
         requestHumanReview: { $ref: '#/components/schemas/ActionAvailability' }
     StaffActions:
       type: object
+      additionalProperties: false
       required: [submit]
       properties:
         submit: { $ref: '#/components/schemas/ActionAvailability' }
     StaffMember:
       type: object
+      additionalProperties: false
       required: [username, role, approvalLimit]
       properties:
         username: { type: string }
@@ -465,6 +489,7 @@ components:
 
     Applicant:
       type: object
+      additionalProperties: false
       required: [applicantRef, dateOfBirth, netMonthlyIncome, monthlyCreditCommitments, essentialMonthlyExpenditure]
       properties:
         applicantRef:
@@ -486,6 +511,7 @@ components:
 
     RuleResult:
       type: object
+      additionalProperties: false
       required: [rule, result, observed, threshold]
       properties:
         rule: { $ref: '#/components/schemas/RuleId' }
@@ -495,9 +521,11 @@ components:
 
     Application:
       type: object
-      required: [id, status, recommendation, creditBand, debtServiceRatio, ruleResults, declineReasons, amount, termMonths, monthlyRepayment, createdBy, submittedAt, reopenedAt, ruleSetVersion]
+      additionalProperties: false
+      required: [id, applicant, status, recommendation, creditBand, debtServiceRatio, ruleResults, declineReasons, amount, termMonths, monthlyRepayment, createdBy, submittedAt, reopenedAt, ruleSetVersion]
       properties:
         id: { type: string, pattern: '^APP-[0-9]{6}$' }
+        applicant: { $ref: '#/components/schemas/Applicant' }
         status: { $ref: '#/components/schemas/Status' }
         decisionType:
           oneOf:
@@ -531,6 +559,7 @@ components:
 
     AuditEvent:
       type: object
+      additionalProperties: false
       required: [sequence, type, at, actor, applicationId]
       properties:
         sequence: { type: integer, minimum: 1 }
@@ -539,11 +568,12 @@ components:
           enum: [APPLICATION_SUBMITTED, RULE_EVALUATED, STATUS_CHANGED, AUTHORISATION_DENIED, HUMAN_REVIEW_REQUESTED, DECLINE_NOTICE_ISSUED]
         at: { type: string, format: date-time }
         actor: { type: string, description: "Staff username, or 'system' for lazy expiry" }
-        applicationId: { type: string }
+        applicationId: { type: [string, 'null'] }
         payload: { type: object }
 
     DeclineNotice:
       type: object
+      additionalProperties: false
       required: [applicationId, reasons, creditReferenceAgencyDisclosed, humanReviewAvailable]
       properties:
         applicationId: { type: string }
@@ -551,6 +581,7 @@ components:
           type: array
           items:
             type: object
+            additionalProperties: false
             required: [code, text]
             properties:
               code: { $ref: '#/components/schemas/DeclineReason' }
@@ -563,6 +594,7 @@ components:
 
     Problem:
       type: object
+      additionalProperties: false
       required: [type, title, status, code]
       properties:
         type: { type: string, format: uri-reference }

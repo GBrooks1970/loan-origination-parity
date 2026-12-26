@@ -45,11 +45,12 @@ async function call(
     method: string,
     specPathTemplate: string,
     url: string,
-    options: { body?: unknown; as?: string; namespace?: string | null; token?: boolean } = {},
+    options: { body?: unknown; as?: string; cookie?: string; namespace?: string | null; token?: boolean } = {},
 ) {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (options.namespace !== null) headers['x-test-namespace'] = options.namespace ?? 'contract';
-    if (options.as && cookies.has(options.as)) headers.cookie = cookies.get(options.as)!;
+    if (options.cookie !== undefined) headers.cookie = options.cookie;
+    else if (options.as && cookies.has(options.as)) headers.cookie = cookies.get(options.as)!;
     if (options.token) headers['x-test-control-token'] = TOKEN;
     const res = await fetch(baseUrl + url, {
         method,
@@ -182,14 +183,136 @@ describe('demoapp001-node-service contract (test mode)', () => {
         assert.ok(checked >= 18, `expected at least 18 schema-validated bodies, made ${checked}`);
     });
 
+    it('enforces authentication and role checks before request schema validation (spec §4.3, §7.2)', async () => {
+        const open = await call('POST', '/api/v1/applications', '/api/v1/applications', {
+            as: 'Olivia',
+            body: { applicant: applicant('a1'), amount: '5000.00', termMonths: 36, monthlyRepayment: '300.00' },
+        });
+        assert.equal(open.status, 201);
+        const openId = open.body.id as string;
+
+        const auditBefore = await call('GET', '/api/v1/applications/{id}/audit', `/api/v1/applications/${openId}/audit`, { as: 'Aled' });
+
+        // Unauthenticated malformed bodies / invalid query filter must return 401 UNAUTHENTICATED, not 400
+        const unauthSubmit = await call('POST', '/api/v1/applications', '/api/v1/applications', { body: {} });
+        assert.deepEqual([unauthSubmit.status, unauthSubmit.body.code], [401, 'UNAUTHENTICATED']);
+
+        const unauthDecline = await call('POST', '/api/v1/applications/{id}/decline', `/api/v1/applications/${openId}/decline`, { body: {} });
+        assert.deepEqual([unauthDecline.status, unauthDecline.body.code], [401, 'UNAUTHENTICATED']);
+
+        const unauthList = await call('GET', '/api/v1/applications', '/api/v1/applications?status=BOGUS');
+        assert.deepEqual([unauthList.status, unauthList.body.code], [401, 'UNAUTHENTICATED']);
+
+        const auditAfterUnauth = await call('GET', '/api/v1/applications/{id}/audit', `/api/v1/applications/${openId}/audit`, { as: 'Aled' });
+        assert.equal(auditAfterUnauth.body.length, auditBefore.body.length);
+
+        // AUDITOR posting malformed bodies must return 403 ROLE_NOT_PERMITTED and audit the denial
+        const auditorSubmit = await call('POST', '/api/v1/applications', '/api/v1/applications', { as: 'Aled', body: {} });
+        assert.deepEqual([auditorSubmit.status, auditorSubmit.body.code], [403, 'ROLE_NOT_PERMITTED']);
+
+        const auditorDecline = await call('POST', '/api/v1/applications/{id}/decline', `/api/v1/applications/${openId}/decline`, {
+            as: 'Aled',
+            body: {},
+        });
+        assert.deepEqual([auditorDecline.status, auditorDecline.body.code], [403, 'ROLE_NOT_PERMITTED']);
+
+        const auditAfterAuditor = await call('GET', '/api/v1/applications/{id}/audit', `/api/v1/applications/${openId}/audit`, { as: 'Aled' });
+        assert.ok(
+            auditAfterAuditor.body.some(
+                (e: { type: string; actor: string; payload: { command?: string; code?: string } }) =>
+                    e.type === 'AUTHORISATION_DENIED' &&
+                    e.actor === 'Aled' &&
+                    e.payload.command === 'decline' &&
+                    e.payload.code === 'ROLE_NOT_PERMITTED',
+            ),
+        );
+
+        // Oversized 501-character decline reason by an authorised actor returns 400 INVALID_REQUEST
+        const tooLong = await call('POST', '/api/v1/applications/{id}/decline', `/api/v1/applications/${openId}/decline`, {
+            as: 'Liam',
+            body: { reason: 'x'.repeat(501) },
+        });
+        assert.deepEqual([tooLong.status, tooLong.body.code], [400, 'INVALID_REQUEST']);
+    });
+
+    it('treats malformed percent-encoded session cookies as 401 UNAUTHENTICATED without throwing 500', async () => {
+        const res = await call('GET', '/api/v1/me', '/api/v1/me', { cookie: 'lop_session=%E0%A4%A' });
+        assert.deepEqual([res.status, res.body.code], [401, 'UNAUTHENTICATED']);
+    });
+
+    it('normalises applicant money fields to two decimals and covers happy-path manual decline, withdraw, reset, and closed OpenAPI schemas', async () => {
+        const created = await call('POST', '/api/v1/applications', '/api/v1/applications', {
+            as: 'Olivia',
+            body: {
+                applicant: {
+                    applicantRef: 'a1',
+                    dateOfBirth: '1991-03-15',
+                    netMonthlyIncome: '3000',
+                    monthlyCreditCommitments: '450.5',
+                    essentialMonthlyExpenditure: '1200',
+                },
+                amount: '5000',
+                termMonths: 36,
+                monthlyRepayment: '300',
+            },
+        });
+        assert.equal(created.status, 201);
+        assert.equal(created.body.applicant.netMonthlyIncome, '3000.00');
+        assert.equal(created.body.applicant.monthlyCreditCommitments, '450.50');
+        assert.equal(created.body.applicant.essentialMonthlyExpenditure, '1200.00');
+        assert.equal(created.body.amount, '5000.00');
+        assert.equal(created.body.monthlyRepayment, '300.00');
+
+        // Happy-path manual decline
+        const declined = await call('POST', '/api/v1/applications/{id}/decline', `/api/v1/applications/${created.body.id}/decline`, {
+            as: 'Liam',
+            body: { reason: 'Income evidence inconsistent' },
+        });
+        assert.equal(declined.status, 200);
+        assert.equal(declined.body.status, 'DECLINED');
+        assert.equal(declined.body.decisionType, 'MANUAL');
+
+        // Happy-path withdraw
+        const toWithdraw = await call('POST', '/api/v1/applications', '/api/v1/applications', {
+            as: 'Olivia',
+            body: { applicant: applicant('a1'), amount: '5000.00', termMonths: 36, monthlyRepayment: '300.00' },
+        });
+        const withdrawn = await call('POST', '/api/v1/applications/{id}/withdraw', `/api/v1/applications/${toWithdraw.body.id}/withdraw`, {
+            as: 'Olivia',
+        });
+        assert.equal(withdrawn.status, 200);
+        assert.equal(withdrawn.body.status, 'WITHDRAWN');
+
+        // Negative control on OpenAPI additionalProperties: false closure
+        const appRef = responseSchemaRef('/api/v1/applications/{id}', 'get', 200)!;
+        const validateApp = ajv.getSchema(appRef) ?? ajv.compile({ $ref: appRef });
+        assert.equal(validateApp({ ...created.body, unexpectedExtraField: true }), false);
+
+        // Happy-path test-control reset on a disposable namespace
+        const reset = await call('POST', '/__test__/namespaces/{ns}/reset', '/__test__/namespaces/reset-check/reset', {
+            token: true,
+        });
+        assert.equal(reset.status, 204);
+    });
+
     it('isolates namespaces', async () => {
         const other = await call('GET', '/api/v1/applications', '/api/v1/applications', { as: 'Aled', namespace: 'another' });
         assert.deepEqual([other.status, other.body.code], [401, 'UNAUTHENTICATED']);
     });
 
-    it('rejects test control without the token', async () => {
-        const res = await fetch(`${baseUrl}/__test__/namespaces/contract/reset`, { method: 'POST' });
-        assert.equal(res.status, 401);
+    it('rejects test control without a valid token', async () => {
+        const missing = await fetch(`${baseUrl}/__test__/namespaces/contract/reset`, { method: 'POST' });
+        assert.equal(missing.status, 401);
+        const wrongLength = await fetch(`${baseUrl}/__test__/namespaces/contract/reset`, {
+            method: 'POST',
+            headers: { 'x-test-control-token': 'short' },
+        });
+        assert.equal(wrongLength.status, 401);
+        const wrongValue = await fetch(`${baseUrl}/__test__/namespaces/contract/reset`, {
+            method: 'POST',
+            headers: { 'x-test-control-token': 'contract-tokeX' },
+        });
+        assert.equal(wrongValue.status, 401);
     });
 });
 

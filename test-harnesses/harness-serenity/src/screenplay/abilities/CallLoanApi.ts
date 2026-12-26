@@ -21,7 +21,13 @@ export class ApiBackend implements WorkbenchBackend, TestControlBackend {
     readonly namespace = `s-${randomUUID()}`;
     /** Milliseconds spent in test-control calls this scenario: the reset/set-up cost (spec §11 target). */
     setupMillis = 0;
+    private _mutationEpoch = 0;
     private readonly sessions = new Map<string, string>();
+
+    /** Monotonic counter advanced on every state-changing or test-control call so browser reads know when to refresh. */
+    get mutationEpoch(): number {
+        return this._mutationEpoch;
+    }
 
     constructor(private readonly settings: ApiSettings) {}
 
@@ -73,14 +79,18 @@ export class ApiBackend implements WorkbenchBackend, TestControlBackend {
     private async control(method: string, path: string, body?: unknown): Promise<void> {
         if (path === 'staff') this.staffDirectory = body as { username: string; role: Role }[];
         const started = performance.now();
-        const res = await fetch(`${this.settings.baseUrl}/__test__/namespaces/${this.namespace}/${path}`, {
-            method,
-            headers: { 'content-type': 'application/json', 'x-test-control-token': this.settings.testControlToken },
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
-        this.setupMillis += performance.now() - started;
-        if (!res.ok) {
-            throw new Error(`Test control ${method} ${path} failed: ${res.status} ${await res.text()}`);
+        try {
+            const res = await fetch(`${this.settings.baseUrl}/__test__/namespaces/${this.namespace}/${path}`, {
+                method,
+                headers: { 'content-type': 'application/json', 'x-test-control-token': this.settings.testControlToken },
+                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            });
+            this.setupMillis += performance.now() - started;
+            if (!res.ok) {
+                throw new Error(`Test control ${method} ${path} failed: ${res.status} ${await res.text()}`);
+            }
+        } finally {
+            this._mutationEpoch += 1;
         }
     }
 
@@ -104,19 +114,23 @@ export class ApiBackend implements WorkbenchBackend, TestControlBackend {
         const headers: Record<string, string> = { 'content-type': 'application/json', 'x-test-namespace': this.namespace };
         const cookie = user === undefined ? undefined : await this.sessionCookie(user);
         if (cookie) headers.cookie = cookie;
-        const res = await fetch(`${this.settings.baseUrl}/api/v1${path}`, {
-            method,
-            headers,
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
-        const text = await res.text();
-        const payload = text ? JSON.parse(text) : undefined;
-        if (!res.ok) {
-            if (payload && typeof payload.code === 'string' && res.status < 500 && payload.code !== 'INVALID_REQUEST') {
-                throw new Refusal(payload.code);
+        try {
+            const res = await fetch(`${this.settings.baseUrl}/api/v1${path}`, {
+                method,
+                headers,
+                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            });
+            const text = await res.text();
+            const payload = text ? JSON.parse(text) : undefined;
+            if (!res.ok) {
+                if (payload && typeof payload.code === 'string' && res.status < 500 && payload.code !== 'INVALID_REQUEST') {
+                    throw new Refusal(payload.code);
+                }
+                throw new Error(`${method} ${path} failed: ${res.status} ${text}`);
             }
-            throw new Error(`${method} ${path} failed: ${res.status} ${text}`);
+            return payload as T;
+        } finally {
+            if (method !== 'GET') this._mutationEpoch += 1;
         }
-        return payload as T;
     }
 }

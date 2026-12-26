@@ -38,7 +38,7 @@ export default async function AuditTrailPage({ params }: { params: Promise<{ id:
                 </thead>
                 <tbody>
                     {events.map((e) => (
-                        <tr key={e.sequence} data-testid="audit-event" data-type={e.type} data-actor={e.actor} data-payload={JSON.stringify(e.payload)}>
+                        <tr key={e.sequence} data-testid="audit-event" data-sequence={e.sequence} data-at={e.at} data-type={e.type} data-actor={e.actor} data-payload={JSON.stringify(e.payload)}>
                             <td>{e.sequence}</td>
                             <td>{londonTime(e.at)}</td>
                             <td>{e.type}</td>
